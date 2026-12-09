@@ -1,43 +1,54 @@
-# Makefile for EnhancePokemonSFML project
-# Adjust paths if your SFML location is different
+# Makefile for the SFML Pokemon battle game
+#
+# Linux/macOS: install SFML 2.5+ (e.g. `sudo apt install libsfml-dev`), then `make`.
+# Windows (MinGW): point SFML_DIR at your SFML folder, e.g.
+#   make SFML_DIR=C:/SFML/SFML-2.5.1
 
-# Compiler and flags
-CXX = g++
-CXXFLAGS = -DSFML_DYNAMIC -std=c++17 -g
+CXX ?= g++
+CXXFLAGS ?= -std=c++17 -g -Wall
 
-# SFML directories
-SFML_INCLUDE = -IC:/Users/raiyann_khan/Documents/SFML/SFML-2.5.1/include
-SFML_LIB = -LC:/Users/raiyann_khan/Documents/SFML/SFML-2.5.1/lib
-
-# SFML libraries
+SFML_DIR ?=
+ifneq ($(SFML_DIR),)
+  SFML_INCLUDE = -I$(SFML_DIR)/include
+  SFML_LIB = -L$(SFML_DIR)/lib
+endif
 SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system
 
-# Source files
-SRCS = main_sfml.cpp
-OUT = main.exe
+ifeq ($(OS),Windows_NT)
+  EXE = .exe
+  RUN = .\\
+  RM_ALL = del /Q
+else
+  EXE =
+  RUN = ./
+  RM_ALL = rm -f
+endif
 
-# Test files
-TEST_POKEMON_SRC = test_Pokemon.cpp
-TEST_POKEMON_OUT = test_pokemon.exe
+OUT = main$(EXE)
+TEST_POKEMON_OUT = test_pokemon$(EXE)
+TEST_GAME_OUT = test_game$(EXE)
 
-TEST_GAME_SRC = test_Game.cpp
-TEST_GAME_OUT = test_game.exe
+HEADERS = $(wildcard *.h)
 
 all: $(OUT)
 
-$(OUT): $(SRCS)
-	$(CXX) $(CXXFLAGS) $(SRCS) $(SFML_INCLUDE) $(SFML_LIB) $(SFML_LIBS) -o $(OUT)
+$(OUT): main_sfml.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) main_sfml.cpp $(SFML_INCLUDE) $(SFML_LIB) $(SFML_LIBS) -o $@
 
-test_pokemon: $(TEST_POKEMON_SRC)
-	$(CXX) $(CXXFLAGS) $(TEST_POKEMON_SRC) -o $(TEST_POKEMON_OUT)
+# The tests do not need SFML.
+$(TEST_POKEMON_OUT): test_Pokemon.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) test_Pokemon.cpp -o $@
 
-test_game: $(TEST_GAME_SRC)
-	$(CXX) $(CXXFLAGS) $(TEST_GAME_SRC) -o $(TEST_GAME_OUT)
+$(TEST_GAME_OUT): test_Game.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) test_Game.cpp -o $@
+
+test: $(TEST_POKEMON_OUT) $(TEST_GAME_OUT)
+	$(RUN)$(TEST_POKEMON_OUT)
+	$(RUN)$(TEST_GAME_OUT)
+
+run_tests: test
 
 clean:
-	del /Q *.exe *.o
+	$(RM_ALL) $(OUT) $(TEST_POKEMON_OUT) $(TEST_GAME_OUT)
 
-# Optionally run tests with "make run_tests"
-run_tests: test_pokemon test_game
-	.\$(TEST_POKEMON_OUT)
-	.\$(TEST_GAME_OUT)
+.PHONY: all test run_tests clean
