@@ -1,0 +1,5 @@
+main
+test_pokemon
+test_game
+*.exe
+*.o
