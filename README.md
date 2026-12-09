@@ -1,0 +1,44 @@
+# Pokemon-style battle game (C++ / SFML)
+
+A turn-based battle game written for a university object-oriented programming course. You enter a trainer name, pick creatures of different elemental types, give them nicknames, and battle a computer trainer. Type effectiveness changes how much damage each attack does.
+
+The code shows the OOP ideas the course covered: a `Pokemon` base class with one subclass per type (`FireType`, `WaterType`, `LavaType` and so on), a `Trainer` that owns a team, a `TypeEffectiveness` table, and separate screen classes for each step of the game.
+
+## Build and run
+
+Needs a C++17 compiler and SFML 2.5 or 2.6 (not SFML 3).
+
+Linux:
+
+```bash
+sudo apt install libsfml-dev
+make
+./main
+```
+
+Windows (MinGW): download SFML 2.6 for your MinGW version, then
+
+```bash
+make SFML_DIR=C:/SFML/SFML-2.6.1
+main.exe
+```
+
+Copy the SFML `.dll` files from `SFML_DIR/bin` next to `main.exe`. Run the game from the repository folder so it can find `assets/`.
+
+## Tests
+
+The tests do not need SFML:
+
+```bash
+make test
+```
+
+CI runs the tests and the SFML build on Ubuntu 24.04 for every push and pull request.
+
+## Files
+
+- `main_sfml.cpp`: the game loop and battle screen.
+- `*Type.h`: one class per creature type.
+- `*Screen.h`, `InputScreens.h`: welcome, name, selection and nickname screens.
+- `test_Pokemon.cpp`, `test_Game.cpp`: unit tests.
+- `assets/`: images, font and music.
