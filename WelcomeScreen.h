@@ -21,8 +21,8 @@ void showWelcomeScreen(sf::RenderWindow& window) {
 
     // Load font for button text
     sf::Font font;
-    if (!font.loadFromFile("assets/arial.ttf")) {
-        std::cout << "Failed to load arial.ttf" << std::endl;
+    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf")) {
+        std::cout << "Failed to load assets/LiberationSans-Regular.ttf" << std::endl;
         return; // Exit if font fails to load
     }
 

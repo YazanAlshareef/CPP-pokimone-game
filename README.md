@@ -41,4 +41,4 @@ CI runs the tests and the SFML build on Ubuntu 24.04 for every push and pull req
 - `*Type.h`: one class per creature type.
 - `*Screen.h`, `InputScreens.h`: welcome, name, selection and nickname screens.
 - `test_Pokemon.cpp`, `test_Game.cpp`: unit tests.
-- `assets/`: images, font and music.
+- `assets/`: images, font and music. The font is Liberation Sans, under the SIL Open Font License (`assets/OFL.txt`).
