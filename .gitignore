@@ -3,3 +3,5 @@ test_pokemon
 test_game
 *.exe
 *.o
+console_game
+trainer_input
