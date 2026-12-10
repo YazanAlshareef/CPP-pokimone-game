@@ -9,7 +9,7 @@
 std::string getTrainerName(sf::RenderWindow& window) {
     // Load font
     sf::Font font;
-    if (!font.loadFromFile("assets/arial.ttf")) {
+    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf")) {
         std::cerr << "Failed to load font!" << std::endl;
         return "";
     }

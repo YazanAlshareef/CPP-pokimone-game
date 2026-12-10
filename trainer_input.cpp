@@ -5,9 +5,9 @@ int main() {
     // Create an 800x600 window titled "Enter Trainer Name"
     sf::RenderWindow window(sf::VideoMode(800, 600), "Enter Trainer Name");
 
-    // Load font from file (make sure arial.ttf is in executable folder)
+    // Load font from file (run from the repository folder)
     sf::Font font;
-    if (!font.loadFromFile("arial.ttf")) {
+    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf")) {
         std::cerr << "Failed to load font!" << std::endl;
         return 1; // Exit if font fails to load
     }

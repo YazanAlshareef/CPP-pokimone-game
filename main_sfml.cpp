@@ -114,7 +114,7 @@ int main()
     // Pokémon selection screen
     sf::RenderWindow selectWindow(sf::VideoMode(800, 600), "Choose 3 Pokemon");
     sf::Font font;
-    if (!font.loadFromFile("assets/arial.ttf"))
+    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf"))
     {
         std::cerr << "Font load failed!" << std::endl;
         return 1;
