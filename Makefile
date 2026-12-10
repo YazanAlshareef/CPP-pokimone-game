@@ -27,6 +27,8 @@ endif
 OUT = main$(EXE)
 TEST_POKEMON_OUT = test_pokemon$(EXE)
 TEST_GAME_OUT = test_game$(EXE)
+CONSOLE_OUT = console_game$(EXE)
+NAME_INPUT_OUT = trainer_input$(EXE)
 
 HEADERS = $(wildcard *.h)
 
@@ -34,6 +36,18 @@ all: $(OUT)
 
 $(OUT): main_sfml.cpp $(HEADERS)
 	$(CXX) $(CXXFLAGS) main_sfml.cpp $(SFML_INCLUDE) $(SFML_LIB) $(SFML_LIBS) -o $@
+
+# Earlier version: SFML name screen, then the battle in the terminal.
+$(CONSOLE_OUT): main.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) main.cpp $(SFML_INCLUDE) $(SFML_LIB) $(SFML_LIBS) -o $@
+
+# Stand-alone prototype of the trainer name screen.
+$(NAME_INPUT_OUT): trainer_input.cpp
+	$(CXX) $(CXXFLAGS) trainer_input.cpp $(SFML_INCLUDE) $(SFML_LIB) $(SFML_LIBS) -o $@
+
+console: $(CONSOLE_OUT)
+name_input: $(NAME_INPUT_OUT)
+extras: console name_input
 
 # The tests do not need SFML.
 $(TEST_POKEMON_OUT): test_Pokemon.cpp $(HEADERS)
@@ -49,6 +63,6 @@ test: $(TEST_POKEMON_OUT) $(TEST_GAME_OUT)
 run_tests: test
 
 clean:
-	$(RM_ALL) $(OUT) $(TEST_POKEMON_OUT) $(TEST_GAME_OUT)
+	$(RM_ALL) $(OUT) $(TEST_POKEMON_OUT) $(TEST_GAME_OUT) $(CONSOLE_OUT) $(NAME_INPUT_OUT)
 
-.PHONY: all test run_tests clean
+.PHONY: all test run_tests clean console name_input extras

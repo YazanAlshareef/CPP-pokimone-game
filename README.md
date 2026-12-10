@@ -38,6 +38,8 @@ CI runs the tests and the SFML build on Ubuntu 24.04 for every push and pull req
 ## Files
 
 - `main_sfml.cpp`: the game loop and battle screen.
+- `main.cpp`: earlier version with the battle in the terminal (`make console`, then `./console_game`).
+- `trainer_input.cpp`: stand-alone prototype of the name screen (`make name_input`, then `./trainer_input`).
 - `*Type.h`: one class per creature type.
 - `*Screen.h`, `InputScreens.h`: welcome, name, selection and nickname screens.
 - `test_Pokemon.cpp`, `test_Game.cpp`: unit tests.
