@@ -13,7 +13,7 @@ jobs:
     # the game uses the SFML 2 API; Ubuntu 26.04 ships SFML 3
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y libsfml-dev
       - run: make test
       - run: make
