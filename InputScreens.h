@@ -3,13 +3,14 @@
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include "Assets.h"
 
 // Function to display the trainer name input screen and capture user's input
 // Returns the entered trainer name as a string
 std::string getTrainerName(sf::RenderWindow& window) {
     // Load font
     sf::Font font;
-    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf")) {
+    if (!font.loadFromFile(FONT_PATH)) {
         std::cerr << "Failed to load font!" << std::endl;
         return "";
     }

@@ -27,6 +27,7 @@ endif
 OUT = main$(EXE)
 TEST_POKEMON_OUT = test_pokemon$(EXE)
 TEST_GAME_OUT = test_game$(EXE)
+TEST_ASSETS_OUT = test_assets$(EXE)
 CONSOLE_OUT = console_game$(EXE)
 NAME_INPUT_OUT = trainer_input$(EXE)
 
@@ -56,13 +57,17 @@ $(TEST_POKEMON_OUT): test_Pokemon.cpp $(HEADERS)
 $(TEST_GAME_OUT): test_Game.cpp $(HEADERS)
 	$(CXX) $(CXXFLAGS) test_Game.cpp -o $@
 
-test: $(TEST_POKEMON_OUT) $(TEST_GAME_OUT)
+$(TEST_ASSETS_OUT): test_Assets.cpp Assets.h
+	$(CXX) $(CXXFLAGS) test_Assets.cpp -o $@
+
+test: $(TEST_POKEMON_OUT) $(TEST_GAME_OUT) $(TEST_ASSETS_OUT)
 	$(RUN)$(TEST_POKEMON_OUT)
 	$(RUN)$(TEST_GAME_OUT)
+	$(RUN)$(TEST_ASSETS_OUT)
 
 run_tests: test
 
 clean:
-	$(RM_ALL) $(OUT) $(TEST_POKEMON_OUT) $(TEST_GAME_OUT) $(CONSOLE_OUT) $(NAME_INPUT_OUT)
+	$(RM_ALL) $(OUT) $(TEST_POKEMON_OUT) $(TEST_GAME_OUT) $(TEST_ASSETS_OUT) $(CONSOLE_OUT) $(NAME_INPUT_OUT)
 
 .PHONY: all test run_tests clean console name_input extras
