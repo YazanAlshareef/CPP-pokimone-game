@@ -6,8 +6,21 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 const std::string FONT_PATH = "assets/LiberationSans-Regular.ttf";
+
+// Screen backgrounds.
+const std::string WELCOME_BG = "assets/welcome_bg.png";
+const std::string TRAINER_BG = "assets/trainer_bg.png";
+const std::string SELECTION_BG = "assets/selection_bg.png";
+const std::string NICKNAME_BG = "assets/nickname_bg.png";
+const std::string BATTLE_BG = "assets/battle_bg.png";
+
+inline const std::vector<std::string>& backgroundFiles() {
+    static const std::vector<std::string> files = {WELCOME_BG, TRAINER_BG, SELECTION_BG, NICKNAME_BG, BATTLE_BG};
+    return files;
+}
 
 // Image for each Pokemon type shown on the nickname and battle screens.
 inline const std::map<std::string, std::string>& typeImageFiles() {

@@ -17,8 +17,8 @@ std::string getTrainerName(sf::RenderWindow& window) {
 
     // Load background image
     sf::Texture bgTexture;
-    if (!bgTexture.loadFromFile("assets/trainer_bg.png")) {
-        std::cerr << "Failed to load trainer_bg.png!" << std::endl;
+    if (!bgTexture.loadFromFile(TRAINER_BG)) {
+        std::cerr << "Failed to load " << TRAINER_BG << std::endl;
         return "";
     }
     sf::Sprite bgSprite(bgTexture);

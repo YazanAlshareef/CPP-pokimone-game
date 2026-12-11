@@ -172,7 +172,9 @@ int main()
 
     // Load battle background image
     sf::Texture bgTexture;
-    bgTexture.loadFromFile("assets/battle_bg.png");
+    if (!bgTexture.loadFromFile(BATTLE_BG)) {
+        std::cerr << "Failed to load " << BATTLE_BG << std::endl;
+    }
     sf::Sprite bgSprite(bgTexture);
     bgSprite.setScale(800.0f / bgTexture.getSize().x, 600.0f / bgTexture.getSize().y); // Scale to fit window
     bgSprite.setColor(sf::Color(255, 255, 255, 120));                                  // Slightly transparent background
