@@ -13,8 +13,8 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
 
     // Load background image
     sf::Texture bgTexture;
-    if (!bgTexture.loadFromFile("assets/nickname_bg.png")) {
-        std::cerr << "Failed to load nickname_bg.png" << std::endl;
+    if (!bgTexture.loadFromFile(NICKNAME_BG)) {
+        std::cerr << "Failed to load " << NICKNAME_BG << std::endl;
     }
     sf::Sprite bgSprite(bgTexture);
     bgSprite.setScale(
