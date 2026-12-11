@@ -9,8 +9,8 @@
 void showWelcomeScreen(sf::RenderWindow& window) {
     // Load background image texture
     sf::Texture bgTexture;
-    if (!bgTexture.loadFromFile("assets/welcome_bg.png")) {
-        std::cout << "Failed to load welcome_bg.png" << std::endl;
+    if (!bgTexture.loadFromFile(WELCOME_BG)) {
+        std::cout << "Failed to load " << WELCOME_BG << std::endl;
         return; // Exit if background fails to load
     }
     sf::Sprite bgSprite(bgTexture);

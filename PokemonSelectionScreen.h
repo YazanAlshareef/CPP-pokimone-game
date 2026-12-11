@@ -2,6 +2,7 @@
 #define POKEMON_SELECTION_SCREEN_H
 
 #include <SFML/Graphics.hpp>
+#include "Assets.h"
 #include <iostream>
 #include <vector>
 #include <string>
@@ -11,8 +12,8 @@
 std::vector<std::string> selectPokemons(sf::RenderWindow& window, sf::Font& font) {
     // Load background image for selection screen
     sf::Texture bgTexture;
-    if (!bgTexture.loadFromFile("assets/selection_bg.png")) {
-        std::cerr << "Failed to load selection_bg.png" << std::endl;
+    if (!bgTexture.loadFromFile(SELECTION_BG)) {
+        std::cerr << "Failed to load " << SELECTION_BG << std::endl;
     }
     sf::Sprite bgSprite(bgTexture);
     bgSprite.setScale(
