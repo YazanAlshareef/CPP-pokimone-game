@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include "Assets.h"
 
 // Function to show the welcome screen with a background and a Continue button
 void showWelcomeScreen(sf::RenderWindow& window) {
@@ -21,7 +22,7 @@ void showWelcomeScreen(sf::RenderWindow& window) {
 
     // Load font for button text
     sf::Font font;
-    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf")) {
+    if (!font.loadFromFile(FONT_PATH)) {
         std::cout << "Failed to load assets/LiberationSans-Regular.ttf" << std::endl;
         return; // Exit if font fails to load
     }

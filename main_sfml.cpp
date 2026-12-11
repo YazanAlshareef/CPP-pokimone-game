@@ -7,6 +7,7 @@
 #include <algorithm> // for std::transform
 
 // Custom screens and classes
+#include "Assets.h"
 #include "WelcomeScreen.h"
 #include "InputScreens.h"
 #include "PokemonSelectionScreen.h"
@@ -114,7 +115,7 @@ int main()
     // Pokémon selection screen
     sf::RenderWindow selectWindow(sf::VideoMode(800, 600), "Choose 3 Pokemon");
     sf::Font font;
-    if (!font.loadFromFile("assets/LiberationSans-Regular.ttf"))
+    if (!font.loadFromFile(FONT_PATH))
     {
         std::cerr << "Font load failed!" << std::endl;
         return 1;
@@ -169,10 +170,6 @@ int main()
     // Initialize GameManager with teams
     GameManager game(playerTeam, cpuTeam);
 
-    // Load battle sprites (mapping type names to image files)
-    std::map<std::string, std::string> typeToFile = {
-        {"Fire", "assets/fire.png"}, {"Water", "assets/water.png"}, {"Earth", "assets/earth.png"}, {"Electric", "assets/electric.png"}, {"Air", "assets/air.png"}, {"Cyberpunk", "assets/cyberpunk.png"}, {"Shadow", "assets/shadow.png"}, {"Magic", "assets/magic.png"}, {"Ice", "assets/ice.png"}, {"Scorpion", "assets/scorpion.png"}, {"Tsunami", "assets/tsunami.png"}, {"Lava", "assets/lava.png"}};
-
     // Load battle background image
     sf::Texture bgTexture;
     bgTexture.loadFromFile("assets/battle_bg.png");
@@ -182,8 +179,8 @@ int main()
 
     // Load initial player and CPU Pokémon images
     sf::Texture playerTexture, cpuTexture;
-    playerTexture.loadFromFile(typeToFile[chosenTypes[0]]);
-    cpuTexture.loadFromFile(typeToFile[cpuTypes[0]]);
+    playerTexture.loadFromFile(typeImageFile(chosenTypes[0]));
+    cpuTexture.loadFromFile(typeImageFile(cpuTypes[0]));
     sf::Sprite playerSprite(playerTexture);
     sf::Sprite cpuSprite(cpuTexture);
 
@@ -286,7 +283,7 @@ int main()
             currentCpuIndex++;
             if (!game.isBattleOver() && currentCpuIndex < cpuTypes.size())
             {
-                cpuTexture.loadFromFile(typeToFile[cpuTypes[currentCpuIndex]]);
+                cpuTexture.loadFromFile(typeImageFile(cpuTypes[currentCpuIndex]));
                 cpuSprite.setTexture(cpuTexture);
 
                 // Consistent scaling for next Pokémon
@@ -303,7 +300,7 @@ int main()
             currentPlayerIndex++;
             if (!game.isBattleOver() && currentPlayerIndex < chosenTypes.size())
             {
-                playerTexture.loadFromFile(typeToFile[chosenTypes[currentPlayerIndex]]);
+                playerTexture.loadFromFile(typeImageFile(chosenTypes[currentPlayerIndex]));
                 playerSprite.setTexture(playerTexture);
 
                 // Consistent scaling for next Pokémon
