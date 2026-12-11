@@ -1,6 +1,5 @@
 // Checks that every asset path in Assets.h points at a real file.
 // Run from the repository folder (make test does).
-#include <cassert>
 #include <fstream>
 #include <iostream>
 #include "Assets.h"
@@ -11,16 +10,19 @@ static bool exists(const std::string& path) {
 }
 
 int main() {
-    assert(exists(FONT_PATH));
-    assert(typeImageFiles().size() == 12);
+    // Plain checks, not assert(), so the test still works when built with -DNDEBUG.
+    if (!exists(FONT_PATH)) { std::cerr << "Missing font: " << FONT_PATH << std::endl; return 1; }
+    if (typeImageFiles().size() != 12) { std::cerr << "Expected 12 type images" << std::endl; return 1; }
     for (const auto& entry : typeImageFiles()) {
         if (!exists(entry.second)) {
             std::cerr << "Missing image for " << entry.first << ": " << entry.second << std::endl;
             return 1;
         }
     }
-    assert(typeImageFile("Fire") == "assets/fire.png");
-    assert(typeImageFile("Grass").empty());
+    if (typeImageFile("Fire") != "assets/fire.png" || !typeImageFile("Grass").empty()) {
+        std::cerr << "typeImageFile lookup is wrong" << std::endl;
+        return 1;
+    }
     std::cout << "Asset tests passed." << std::endl;
     return 0;
 }
