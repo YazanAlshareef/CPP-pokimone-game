@@ -5,7 +5,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <map>
+#include "Assets.h"
 
 // Function to get nicknames for selected Pokémon
 std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, const std::vector<std::string>& chosenTypes) {
@@ -23,19 +23,12 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
     );
 
     // Map Pokémon type names to their image files
-    std::map<std::string, std::string> typeToFile = {
-        {"Fire", "assets/fire.png"}, {"Water", "assets/water.png"}, {"Earth", "assets/earth.png"},
-        {"Electric", "assets/electric.png"}, {"Air", "assets/air.png"}, {"Cyberpunk", "assets/cyberpunk.png"},
-        {"Shadow", "assets/shadow.png"}, {"Magic", "assets/magic.png"}, {"Ice", "assets/ice.png"},
-        {"Scorpion", "assets/scorpion.png"}, {"Tsunami", "assets/tsunami.png"}, {"Lava", "assets/lava.png"}
-    };
-
     // Load and prepare Pokémon images (3 slots)
     std::vector<sf::Texture> textures(3);
     std::vector<sf::Sprite> sprites(3);
 
     for (int i = 0; i < 3; ++i) {
-        if (!textures[i].loadFromFile(typeToFile[chosenTypes[i]])) {
+        if (!textures[i].loadFromFile(typeImageFile(chosenTypes[i]))) {
             std::cerr << "Failed to load image for: " << chosenTypes[i] << std::endl;
         }
         sprites[i].setTexture(textures[i]);
