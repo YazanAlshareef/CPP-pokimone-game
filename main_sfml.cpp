@@ -14,6 +14,8 @@
 #include "NicknameScreen.h"
 #include "GameManager.h"
 #include "EndScreen.h"
+#include "Anim.h"
+#include "Effects.h"
 
 // Pokémon types
 #include "FireType.h"
@@ -29,62 +31,245 @@
 #include "TsunamiWaterType.h"
 #include "LavaType.h"
 
-// Animate attack - simple animation by moving the attacking sprite left-right
-void animateAttack(sf::Sprite &sprite, sf::RenderWindow &window, sf::Sprite &bgSprite, sf::Sprite &cpuSprite, sf::Sprite &playerSprite)
+// Everything the battle screen draws, so an attack animation can redraw the
+// same scene frame after frame with small changes on top.
+struct Scene
 {
-    sf::Vector2f originalPos = sprite.getPosition(); // Save original position
-    for (int i = 0; i < 5; ++i)
+    sf::Vector2f playerBase{150, 250}, cpuBase{500, 250}; // top-left of each sprite
+    sf::Vector2f playerOffset, cpuOffset;                 // lunge and shake
+    sf::Color playerTint = sf::Color::White, cpuTint = sf::Color::White;
+    sf::Color playerFrame = sf::Color::White, cpuFrame = sf::Color::White; // type colours
+    float time = 0.f;                                    // seconds, drives the idle bob
+    float shownPlayerHp = 0.f, shownCpuHp = 0.f;         // drain smoothly toward the real HP
+    std::string playerLabel, cpuLabel, scoreText;
+    int playerHp = 0, cpuHp = 0, playerMaxHp = 100, cpuMaxHp = 100;
+    bool showUltimate = true;
+    std::vector<std::string> log;
+
+    // Move the shown HP toward the real HP. Snaps when a new creature comes in.
+    void update(float dt)
     {
-        sprite.move(5, 0); // Move sprite right
-        window.clear();
-        window.draw(bgSprite);
-        window.draw(playerSprite);
-        window.draw(cpuSprite);
-        window.display();
-        sf::sleep(sf::milliseconds(20)); // Short delay for smooth animation
+        time += dt;
+        shownPlayerHp = anim::approach(shownPlayerHp, (float)playerHp, 70.f, dt);
+        shownCpuHp = anim::approach(shownCpuHp, (float)cpuHp, 70.f, dt);
     }
-    for (int i = 0; i < 5; ++i)
-    {
-        sprite.move(-5, 0); // Move sprite back to original position
-        window.clear();
-        window.draw(bgSprite);
-        window.draw(playerSprite);
-        window.draw(cpuSprite);
-        window.display();
-        sf::sleep(sf::milliseconds(20));
-    }
-    sprite.setPosition(originalPos); // Reset to original position
+};
+
+static const sf::FloatRect ATTACK_BTN(50, 450, 150, 50);
+static const sf::FloatRect ULT_BTN(250, 450, 150, 50);
+
+void drawOutlinedText(sf::RenderWindow &window, sf::Font &font, const std::string &s, unsigned size, float x, float y)
+{
+    sf::Text t(s, font, size);
+    t.setPosition(x, y);
+    t.setFillColor(sf::Color::White);
+    t.setStyle(sf::Text::Bold);
+    t.setOutlineThickness(2);
+    t.setOutlineColor(sf::Color::Black);
+    window.draw(t);
 }
 
-// Flash sprite - simple effect to show sprite flash for hit
-void flashSprite(sf::Sprite &sprite, sf::RenderWindow &window, sf::Sprite &bgSprite, sf::Sprite &cpuSprite, sf::Sprite &playerSprite)
+// One side of the arena: a glow under the creature, a framed picture, and a
+// slow up-and-down bob. The pad in the background stays put.
+void drawCreature(sf::RenderWindow &window, sf::Sprite &sprite, sf::Vector2f base, sf::Vector2f offset,
+                  sf::Color tint, sf::Color frameColor, float time, float phase)
 {
-    sf::Color originalColor = sprite.getColor(); // Save original color
-    sprite.setColor(sf::Color::White);           // Flash white
-    window.clear();
-    window.draw(bgSprite);
-    window.draw(playerSprite);
-    window.draw(cpuSprite);
-    window.display();
-    sf::sleep(sf::milliseconds(50)); // Flash duration
-    sprite.setColor(originalColor);  // Revert color
+    float bob = anim::bob(time + phase, 4.f, 2.2f);
+    sf::Vector2f pos(base.x + offset.x, base.y + offset.y + bob);
+    sf::FloatRect size = sprite.getGlobalBounds();
+
+    sf::CircleShape glow(size.width * 0.75f);
+    glow.setOrigin(glow.getRadius(), glow.getRadius());
+    glow.setScale(1.f, 0.28f);
+    glow.setPosition(base.x + size.width / 2.f, base.y + size.height + 24.f);
+    frameColor.a = 90;
+    glow.setFillColor(frameColor);
+    window.draw(glow);
+
+    sf::RectangleShape frame(sf::Vector2f(size.width + 8, size.height + 8));
+    frame.setPosition(pos.x - 4, pos.y - 4);
+    frameColor.a = 255;
+    frame.setFillColor(frameColor);
+    window.draw(frame);
+
+    sprite.setPosition(pos);
+    sprite.setColor(tint);
+    window.draw(sprite);
 }
 
-// Health bar - draw outer border and inner bar based on HP
-void drawHealthBar(sf::RenderWindow &window, int x, int y, int hp)
+void drawScene(sf::RenderWindow &window, sf::Font &font, sf::Sprite &bg, sf::Sprite &playerSprite,
+               sf::Sprite &cpuSprite, const Scene &s)
 {
-    sf::RectangleShape outer(sf::Vector2f(100, 20));
-    outer.setPosition(x, y);
-    outer.setFillColor(sf::Color::White);
-    outer.setOutlineThickness(2);
-    outer.setOutlineColor(sf::Color::Black);
+    window.draw(bg);
+    drawCreature(window, playerSprite, s.playerBase, s.playerOffset, s.playerTint, s.playerFrame, s.time, 0.f);
+    drawCreature(window, cpuSprite, s.cpuBase, s.cpuOffset, s.cpuTint, s.cpuFrame, s.time, 1.1f);
 
-    sf::RectangleShape inner(sf::Vector2f((float)hp, 20));
-    inner.setPosition(x, y);
-    inner.setFillColor(hp < 30 ? sf::Color::Red : sf::Color::Green); // Change to red if low HP
+    // Names, health bars and HP numbers
+    drawOutlinedText(window, font, s.playerLabel, 26, 50, 38);
+    drawOutlinedText(window, font, s.cpuLabel, 26, 450, 38);
+    drawHpBar(window, 50, 102, 200, 18, s.shownPlayerHp, s.playerMaxHp);
+    drawHpBar(window, 550, 102, 200, 18, s.shownCpuHp, s.cpuMaxHp);
+    drawOutlinedText(window, font, std::to_string(s.playerHp) + "/" + std::to_string(s.playerMaxHp), 16, 50, 79);
+    drawOutlinedText(window, font, std::to_string(s.cpuHp) + "/" + std::to_string(s.cpuMaxHp), 16, 550, 79);
 
-    window.draw(outer); // Draw border
-    window.draw(inner); // Draw inner HP bar
+    // Dark strip behind the buttons and the log so the text stays readable
+    sf::RectangleShape strip(sf::Vector2f(800, 170));
+    strip.setPosition(0, 430);
+    strip.setFillColor(sf::Color(10, 8, 30, 150));
+    window.draw(strip);
+
+    sf::Vector2i mouse = sf::Mouse::getPosition(window);
+    drawButton(window, ATTACK_BTN, "Attack", font, sf::Color(170, 200, 255),
+               ATTACK_BTN.contains((float)mouse.x, (float)mouse.y));
+    if (s.showUltimate)
+        drawButton(window, ULT_BTN, "Ultimate", font, sf::Color(255, 180, 170),
+                   ULT_BTN.contains((float)mouse.x, (float)mouse.y));
+
+    sf::Text score(s.scoreText, font, 18);
+    score.setStyle(sf::Text::Bold);
+    score.setFillColor(sf::Color::White);
+    score.setOutlineThickness(2);
+    score.setOutlineColor(sf::Color::Black);
+    score.setPosition((800 - score.getLocalBounds().width) / 2.0f, 15);
+    window.draw(score);
+
+    float logY = 600 - 24.f * s.log.size() - 8;
+    for (const auto &line : s.log)
+    {
+        sf::Text t(line, font, 18);
+        t.setStyle(sf::Text::Bold);
+        t.setFillColor(sf::Color::White);
+        t.setPosition((800 - t.getLocalBounds().width) / 2.0f, logY);
+        window.draw(t);
+        logY += 24;
+    }
+}
+
+// Plays one attack: the attacker lunges, an orb in the attacker's type colour
+// flies across, the target flashes and shakes with a burst of sparks, and the
+// damage number floats up. The health bar drains while this runs.
+// Returns false if the window was closed during the animation.
+bool playAttack(sf::RenderWindow &window, sf::Font &font, sf::Sprite &bg, sf::Sprite &playerSprite,
+                sf::Sprite &cpuSprite, Scene &scene, bool fromPlayer, sf::Color fx, int damage, bool ultimate)
+{
+    const float total = ultimate ? 1.5f : 1.1f;
+    const float impactAt = 0.5f;
+    const float dir = fromPlayer ? 1.f : -1.f;
+    sf::Vector2f from = (fromPlayer ? scene.playerBase : scene.cpuBase) + sf::Vector2f(75, 75);
+    sf::Vector2f to = (fromPlayer ? scene.cpuBase : scene.playerBase) + sf::Vector2f(75, 75);
+    sf::Vector2f &attackerOffset = fromPlayer ? scene.playerOffset : scene.cpuOffset;
+    sf::Vector2f &targetOffset = fromPlayer ? scene.cpuOffset : scene.playerOffset;
+    sf::Color &targetTint = fromPlayer ? scene.cpuTint : scene.playerTint;
+
+    sf::Clock clock;
+    float elapsed = 0.f, last = 0.f;
+    while (elapsed < total)
+    {
+        sf::Event event;
+        while (window.pollEvent(event))
+        {
+            if (event.type == sf::Event::Closed)
+            {
+                window.close();
+                return false;
+            }
+        }
+        elapsed = clock.getElapsedTime().asSeconds();
+        scene.update(elapsed - last);
+        last = elapsed;
+
+        // Lunge out and back during the first 0.4 s
+        attackerOffset = sf::Vector2f(dir * 45.f * anim::pulse(elapsed / 0.4f), 0.f);
+
+        // Shake and flash after the hit
+        float since = elapsed - impactAt;
+        if (since > 0.f && since < 0.3f)
+        {
+            float fade = 1.f - since / 0.3f;
+            targetOffset = sf::Vector2f(std::sin(since * 70.f) * 9.f * fade, 0.f);
+            targetTint = (int)(since * 30) % 2 == 0 ? sf::Color(255, 120, 120) : sf::Color::White;
+        }
+        else
+        {
+            targetOffset = sf::Vector2f(0, 0);
+            targetTint = sf::Color::White;
+        }
+
+        window.clear();
+        drawScene(window, font, bg, playerSprite, cpuSprite, scene);
+
+        // Orb with a fading trail
+        if (elapsed > 0.15f && elapsed < impactAt)
+        {
+            float t = (elapsed - 0.15f) / (impactAt - 0.15f);
+            for (int k = 5; k >= 0; --k)
+            {
+                float tk = anim::clamp01(t - k * 0.06f);
+                anim::Point p = anim::arcPoint(anim::easeOutCubic(tk), from.x, from.y, to.x, to.y, 40.f);
+                float r = (ultimate ? 22.f : 13.f) * (1.f - k * 0.13f);
+                sf::CircleShape orb(r);
+                orb.setOrigin(r, r);
+                orb.setPosition(p.x, p.y);
+                sf::Color c = fx;
+                c.a = (sf::Uint8)(230 - k * 38);
+                orb.setFillColor(c);
+                window.draw(orb);
+                orb.setScale(0.45f, 0.45f);
+                orb.setFillColor(sf::Color(255, 255, 255, c.a));
+                window.draw(orb);
+            }
+        }
+
+        // Burst of sparks at the target
+        if (since > 0.f && since < 0.45f)
+        {
+            float u = since / 0.45f;
+            int count = ultimate ? 18 : 10;
+            for (int i = 0; i < count; ++i)
+            {
+                float a = i * anim::PI * 2.f / count;
+                float d = anim::easeOutCubic(u) * (ultimate ? 95.f : 65.f);
+                sf::CircleShape spark(5.f * (1.f - u) + 1.f);
+                spark.setOrigin(spark.getRadius(), spark.getRadius());
+                spark.setPosition(to.x + std::cos(a) * d, to.y + std::sin(a) * d);
+                sf::Color c = fx;
+                c.a = (sf::Uint8)(255 * (1.f - u));
+                spark.setFillColor(c);
+                window.draw(spark);
+            }
+            sf::CircleShape ring(anim::easeOutCubic(u) * 55.f);
+            ring.setOrigin(ring.getRadius(), ring.getRadius());
+            ring.setPosition(to);
+            ring.setFillColor(sf::Color::Transparent);
+            ring.setOutlineThickness(4);
+            sf::Color rc = fx;
+            rc.a = (sf::Uint8)(220 * (1.f - u));
+            ring.setOutlineColor(rc);
+            window.draw(ring);
+        }
+
+        // Damage number floating up
+        if (since > 0.f && damage > 0)
+        {
+            float u = anim::clamp01(since / 0.6f);
+            sf::Text t("-" + std::to_string(damage), font, ultimate ? 44 : 34);
+            t.setStyle(sf::Text::Bold);
+            t.setOutlineThickness(3);
+            sf::Color c(255, 240, 200, (sf::Uint8)(255 * (1.f - u * u)));
+            t.setFillColor(c);
+            t.setOutlineColor(sf::Color(40, 10, 10, c.a));
+            sf::FloatRect b = t.getLocalBounds();
+            t.setOrigin(b.left + b.width / 2.f, b.top + b.height / 2.f);
+            t.setPosition(to.x, to.y - 60.f - 50.f * anim::easeOutCubic(u));
+            window.draw(t);
+        }
+
+        window.display();
+    }
+    attackerOffset = sf::Vector2f(0, 0);
+    targetOffset = sf::Vector2f(0, 0);
+    targetTint = sf::Color::White;
+    return true;
 }
 
 int main()
@@ -177,7 +362,6 @@ int main()
     }
     sf::Sprite bgSprite(bgTexture);
     bgSprite.setScale(800.0f / bgTexture.getSize().x, 600.0f / bgTexture.getSize().y); // Scale to fit window
-    bgSprite.setColor(sf::Color(255, 255, 255, 120));                                  // Slightly transparent background
 
     // Load initial player and CPU Pokémon images
     sf::Texture playerTexture, cpuTexture;
@@ -190,27 +374,26 @@ int main()
     playerSprite.setScale(150.0f / playerSprite.getLocalBounds().width, 150.0f / playerSprite.getLocalBounds().height);
     cpuSprite.setScale(150.0f / cpuSprite.getLocalBounds().width, 150.0f / cpuSprite.getLocalBounds().height);
 
-    // Battle log to store messages
-    std::vector<std::string> battleLog;
-
     // Setup battle window and flags
-    sf::RenderWindow battleWindow(sf::VideoMode(800, 600), "3v3 Pokemon Battle");
+    sf::RenderWindow battleWindow(sf::VideoMode(800, 600), "3v3 Battle");
+    battleWindow.setFramerateLimit(60);
     bool playerTurn = true, playerUsedUltimate = false, battleOver = false;
     std::string result = "";
     int currentPlayerIndex = 0, currentCpuIndex = 0;
+
+    // Drawn state for the battle screen. The shown HP starts at the real HP.
+    Scene scene;
+    scene.playerBase = sf::Vector2f(125, 245);
+    scene.cpuBase = sf::Vector2f(525, 245);
+    scene.shownPlayerHp = (float)game.getPlayerPokemon()->getHP();
+    scene.shownCpuHp = (float)game.getCpuPokemon()->getHP();
+    sf::Clock frameClock;
 
     while (battleWindow.isOpen())
     {
         // Get active Pokémon
         Pokemon *player = game.getPlayerPokemon();
         Pokemon *cpu = game.getCpuPokemon();
-
-        // Position sprites at left/right side
-        float pX = (800 / 4.0f) - (playerSprite.getGlobalBounds().width / 2.0f);
-        float cX = (800 * 3 / 4.0f) - (cpuSprite.getGlobalBounds().width / 2.0f);
-        float y = (600 / 2.0f) - (playerSprite.getGlobalBounds().height / 2.0f);
-        playerSprite.setPosition(pX, y);
-        cpuSprite.setPosition(cX, y);
 
         sf::Event event;
         while (battleWindow.pollEvent(event))
@@ -225,29 +408,29 @@ int main()
             if (!battleOver && playerTurn && event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
             {
                 sf::Vector2i mousePos = sf::Mouse::getPosition(battleWindow);
-                sf::FloatRect attackBtn(50, 450, 150, 50);
-                sf::FloatRect ultBtn(250, 450, 150, 50);
+                scene.log.clear(); // Clear log for new turn
+                sf::Color fx = typeColor(chosenTypes[currentPlayerIndex]);
 
-                battleLog.clear(); // Clear log for new turn
-
-                if (attackBtn.contains(mousePos.x, mousePos.y))
+                if (ATTACK_BTN.contains(mousePos.x, mousePos.y))
                 {
                     int oldCpuHP = cpu->getHP();
                     game.playerAttack(false); // Basic attack
-                    animateAttack(playerSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
-                    flashSprite(cpuSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
                     int dmgDealt = oldCpuHP - cpu->getHP();
-                    battleLog.push_back(player->getName() + " dealt " + std::to_string(dmgDealt) + " damage!");
+                    scene.cpuHp = cpu->getHP();
+                    if (!playAttack(battleWindow, font, bgSprite, playerSprite, cpuSprite, scene, true, fx, dmgDealt, false))
+                        goto cleanup;
+                    scene.log.push_back(player->getName() + " dealt " + std::to_string(dmgDealt) + " damage!");
                     playerTurn = false;
                 }
-                if (!playerUsedUltimate && ultBtn.contains(mousePos.x, mousePos.y))
+                else if (!playerUsedUltimate && ULT_BTN.contains(mousePos.x, mousePos.y))
                 {
                     int oldCpuHP = cpu->getHP();
                     game.playerAttack(true); // Ultimate attack
-                    animateAttack(playerSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
-                    flashSprite(cpuSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
                     int dmgDealt = oldCpuHP - cpu->getHP();
-                    battleLog.push_back(player->getName() + " used Ultimate! Dealt " + std::to_string(dmgDealt) + " damage!");
+                    scene.cpuHp = cpu->getHP();
+                    if (!playAttack(battleWindow, font, bgSprite, playerSprite, cpuSprite, scene, true, fx, dmgDealt, true))
+                        goto cleanup;
+                    scene.log.push_back(player->getName() + " used Ultimate! Dealt " + std::to_string(dmgDealt) + " damage!");
                     playerUsedUltimate = true;
                     playerTurn = false;
                 }
@@ -259,22 +442,26 @@ int main()
         {
             int oldHp = player->getHP();
             static bool cpuUsedUltimate = false; // CPU can use ultimate once
+            bool usedUlt = false;
             if (!cpuUsedUltimate && rand() % 5 == 0)
             { // 1-in-5 chance to use ultimate
                 cpu->useUltimate(*player);
                 int dmg = oldHp - player->getHP();
-                battleLog.push_back(cpu->getName() + " USED ULTIMATE! DEALT " + std::to_string(dmg) + " DAMAGE!");
+                scene.log.push_back(cpu->getName() + " USED ULTIMATE! DEALT " + std::to_string(dmg) + " DAMAGE!");
                 cpuUsedUltimate = true;
+                usedUlt = true;
             }
             else
             {
                 cpu->attack(*player); // Regular attack
                 int dmg = oldHp - player->getHP();
-                battleLog.push_back(cpu->getName() + " DEALT " + std::to_string(dmg) + " DAMAGE!");
+                scene.log.push_back(cpu->getName() + " DEALT " + std::to_string(dmg) + " DAMAGE!");
             }
 
-            animateAttack(cpuSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
-            flashSprite(playerSprite, battleWindow, bgSprite, cpuSprite, playerSprite);
+            scene.playerHp = player->getHP();
+            if (!playAttack(battleWindow, font, bgSprite, playerSprite, cpuSprite, scene, false,
+                            typeColor(cpuTypes[currentCpuIndex]), oldHp - player->getHP(), usedUlt))
+                goto cleanup;
             playerTurn = true;
         }
 
@@ -291,6 +478,7 @@ int main()
                 // Consistent scaling for next Pokémon
                 sf::Vector2u texSize = cpuTexture.getSize();
                 cpuSprite.setScale(150.0f / texSize.x, 150.0f / texSize.y);
+                scene.shownCpuHp = (float)game.getCpuPokemon()->getHP(); // new creature: full bar at once
             }
         }
 
@@ -308,6 +496,7 @@ int main()
                 // Consistent scaling for next Pokémon
                 sf::Vector2u texSizeP = playerTexture.getSize();
                 playerSprite.setScale(150.0f / texSizeP.x, 150.0f / texSizeP.y);
+                scene.shownPlayerHp = (float)game.getPlayerPokemon()->getHP();
             }
         }
 
@@ -327,91 +516,23 @@ int main()
             return 0; // Exit if player chooses not to play again
         }
 
-        // Drawing phase: render everything
+        // Update what the scene shows for the current creatures
+        player = game.getPlayerPokemon();
+        cpu = game.getCpuPokemon();
+        scene.playerLabel = chosenTypes[currentPlayerIndex] + " (" + player->getName() + ")";
+        scene.cpuLabel = cpuTypes[currentCpuIndex] + " (" + cpu->getName() + ")";
+        scene.playerHp = player->getHP();
+        scene.cpuHp = cpu->getHP();
+        scene.playerMaxHp = player->getMaxHP();
+        scene.cpuMaxHp = cpu->getMaxHP();
+        scene.playerFrame = typeColor(chosenTypes[currentPlayerIndex]);
+        scene.cpuFrame = typeColor(cpuTypes[currentCpuIndex]);
+        scene.showUltimate = !playerUsedUltimate;
+        scene.scoreText = "Your Pokemon: " + std::to_string(currentPlayerIndex) + "/3 fainted, CPU Pokemon: " + std::to_string(currentCpuIndex) + "/3 fainted";
+        scene.update(frameClock.restart().asSeconds());
+
         battleWindow.clear();
-        battleWindow.draw(bgSprite);
-        battleWindow.draw(playerSprite);
-        battleWindow.draw(cpuSprite);
-
-        // Display Pokémon names with type and nickname
-        sf::Text pName(chosenTypes[currentPlayerIndex] + " (" + player->getName() + ")", font, 28);
-        pName.setPosition(50, 50);
-        pName.setFillColor(sf::Color::White);
-        pName.setStyle(sf::Text::Bold);
-        pName.setOutlineThickness(2);
-        pName.setOutlineColor(sf::Color::Black);
-        battleWindow.draw(pName);
-
-        sf::Text cName(cpuTypes[currentCpuIndex] + " (" + cpu->getName() + ")", font, 28);
-        cName.setPosition(550, 50);
-        cName.setFillColor(sf::Color::White);
-        cName.setStyle(sf::Text::Bold);
-        cName.setOutlineThickness(2);
-        cName.setOutlineColor(sf::Color::Black);
-        battleWindow.draw(cName);
-
-        // Draw health bars and numeric HP values
-        drawHealthBar(battleWindow, 50, 100, player->getHP());
-        drawHealthBar(battleWindow, 550, 100, cpu->getHP());
-
-        sf::Text pHPText(std::to_string(player->getHP()) + "/" + std::to_string(player->getMaxHP()), font, 16);
-        pHPText.setPosition(50, 80);
-        pHPText.setFillColor(sf::Color::White);
-        pHPText.setStyle(sf::Text::Bold);
-        battleWindow.draw(pHPText);
-
-        sf::Text cHPText(std::to_string(cpu->getHP()) + "/" + std::to_string(cpu->getMaxHP()), font, 16);
-        cHPText.setPosition(550, 80);
-        cHPText.setFillColor(sf::Color::White);
-        cHPText.setStyle(sf::Text::Bold);
-        battleWindow.draw(cHPText);
-
-        // Draw attack button
-        sf::RectangleShape attack(sf::Vector2f(150, 50));
-        attack.setPosition(50, 450);
-        attack.setFillColor(sf::Color(200, 200, 255));
-        battleWindow.draw(attack);
-        sf::Text aText("Attack", font, 20);
-        aText.setPosition(80, 460);
-        aText.setFillColor(sf::Color::Black);
-        battleWindow.draw(aText);
-
-        // Draw ultimate button (if not used)
-        if (!playerUsedUltimate)
-        {
-            sf::RectangleShape ult(sf::Vector2f(150, 50));
-            ult.setPosition(250, 450);
-            ult.setFillColor(sf::Color(255, 200, 200));
-            battleWindow.draw(ult);
-            sf::Text uText("Ultimate", font, 20);
-            uText.setPosition(270, 460);
-            uText.setFillColor(sf::Color::Black);
-            battleWindow.draw(uText);
-        }
-
-        // Draw score text at top center
-        std::string scoreStr = "Your Pokemon: " + std::to_string(currentPlayerIndex) + "/3 fainted, CPU Pokemon: " + std::to_string(currentCpuIndex) + "/3 fainted";
-        sf::Text scoreText(scoreStr, font, 18);
-        sf::FloatRect scoreBounds = scoreText.getLocalBounds();
-        scoreText.setPosition((800 - scoreBounds.width) / 2.0f, 20);
-        scoreText.setFillColor(sf::Color::White);
-        scoreText.setStyle(sf::Text::Bold);
-        battleWindow.draw(scoreText);
-
-        // Draw battle log messages at bottom center
-        float logY = 600 - 20 * battleLog.size() - 10;
-        int lineHeight = 20;
-        for (const auto &log : battleLog)
-        {
-            sf::Text logText(log, font, 18);
-            sf::FloatRect logBounds = logText.getLocalBounds();
-            logText.setPosition((800 - logBounds.width) / 2.0f, logY);
-            logText.setFillColor(sf::Color::White);
-            logText.setStyle(sf::Text::Bold);
-            battleWindow.draw(logText);
-            logY += lineHeight;
-        }
-
+        drawScene(battleWindow, font, bgSprite, playerSprite, cpuSprite, scene);
         battleWindow.display(); // Update window
     }
 
