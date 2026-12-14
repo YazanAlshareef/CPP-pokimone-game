@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "Assets.h"
+#include "Effects.h"
 #include <iostream>
 #include <vector>
 #include <string>
@@ -45,11 +46,9 @@ std::vector<std::string> selectPokemons(sf::RenderWindow& window, sf::Font& font
     continueButton.setFillColor(sf::Color(100, 250, 100)); // Green color
     continueButton.setPosition(window.getSize().x / 2 - 100, window.getSize().y - 80);
 
-    sf::Text continueText("Continue", font, 24);
-    continueText.setFillColor(sf::Color::Black);
-    sf::FloatRect textRect = continueText.getLocalBounds();
-    continueText.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
-    continueText.setPosition(window.getSize().x / 2, window.getSize().y - 55);
+
+    Sparkles sparkles(sf::Vector2f(window.getSize()), 40, sf::Color(170, 240, 255));
+    sf::Clock clock;
 
     // Main input loop
     while (window.isOpen()) {
@@ -74,7 +73,7 @@ std::vector<std::string> selectPokemons(sf::RenderWindow& window, sf::Font& font
                         } else if (chosen.size() < 3) {
                             // If less than 3, add to chosen
                             chosen.push_back(types[i]);
-                            typeTexts[i].setFillColor(sf::Color::Blue);  // Highlight selection
+                            typeTexts[i].setFillColor(sf::Color(20, 20, 20));  // Selected boxes are tinted below
                         }
                     }
                 }
@@ -88,25 +87,35 @@ std::vector<std::string> selectPokemons(sf::RenderWindow& window, sf::Font& font
         }
 
         // Rendering phase
+        sparkles.update(clock.restart().asSeconds());
+        sf::Vector2i mouse = sf::Mouse::getPosition(window);
         window.clear(sf::Color::White);
 
         // Draw background first
         window.draw(bgSprite);
+        sparkles.draw(window);
 
         // Draw Pokémon type options with semi-transparent box behind text
-        for (const auto& text : typeTexts) {
+        for (size_t i = 0; i < typeTexts.size(); ++i) {
+            const sf::Text& text = typeTexts[i];
             sf::FloatRect textBounds = text.getGlobalBounds();
+            bool picked = std::find(chosen.begin(), chosen.end(), types[i]) != chosen.end();
+            bool hovered = textBounds.contains((float)mouse.x, (float)mouse.y);
             sf::RectangleShape box(sf::Vector2f(textBounds.width + 12, textBounds.height + 12));
             box.setPosition(text.getPosition().x - 6, text.getPosition().y - 6);
-            box.setFillColor(sf::Color(255, 255, 255, 200));  // White box with some transparency
+            sf::Color fill = picked ? typeColor(types[i]) : sf::Color(255, 255, 255, hovered ? 245 : 200);
+            if (picked) fill.a = 235;
+            box.setFillColor(fill);  // Chosen types take their type colour
+            box.setOutlineThickness(picked || hovered ? 3.f : 0.f);
+            box.setOutlineColor(sf::Color(255, 255, 255, 230));
             window.draw(box);
             window.draw(text);
         }
 
         // Draw Continue button if player has chosen 3 Pokémon
         if (chosen.size() == 3) {
-            window.draw(continueButton);
-            window.draw(continueText);
+            drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(100, 250, 100),
+                       continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 24);
         }
 
         window.display(); // Update display
