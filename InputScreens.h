@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include "Assets.h"
+#include "Effects.h"
 
 // Function to display the trainer name input screen and capture user's input
 // Returns the entered trainer name as a string
@@ -50,10 +51,8 @@ std::string getTrainerName(sf::RenderWindow& window) {
     continueButton.setPosition(100, 250);
     continueButton.setFillColor(sf::Color(100, 250, 100));  // Green
 
-    // Continue button text
-    sf::Text continueText("Continue", font, 24);
-    continueText.setPosition(130, 260);
-    continueText.setFillColor(sf::Color::Black);
+    Sparkles sparkles(sf::Vector2f(window.getSize()), 30, sf::Color(255, 255, 255));
+    sf::Clock clock;
 
     // Main event loop
     while (window.isOpen()) {
@@ -99,13 +98,17 @@ std::string getTrainerName(sf::RenderWindow& window) {
         nameText.setString(trainerName);
 
         // Render the input screen
+        sparkles.update(clock.restart().asSeconds());
+        sf::Vector2i mouse = sf::Mouse::getPosition(window);
+
         window.clear();
         window.draw(bgSprite);       // Background image
+        sparkles.draw(window);
         window.draw(prompt);         // Prompt
         window.draw(nameBox);        // White input box
         window.draw(nameText);       // Current input text
-        window.draw(continueButton); // Continue button
-        window.draw(continueText);   // Continue text
+        drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(100, 250, 100),
+                   continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 24);
         window.display();
     }
 

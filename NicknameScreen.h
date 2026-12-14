@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include "Assets.h"
+#include "Effects.h"
 
 // Function to get nicknames for selected Pokémon
 std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, const std::vector<std::string>& chosenTypes) {
@@ -61,12 +62,8 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
         continueButton.setFillColor(sf::Color(100, 250, 100));
         continueButton.setPosition(100, 250);
 
-        // Continue button text
-        sf::Text continueText("Continue", font, 22);
-        continueText.setFillColor(sf::Color::Black);
-        sf::FloatRect textRect = continueText.getLocalBounds();
-        continueText.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
-        continueText.setPosition(100 + 100, 250 + 25); // Centered on button
+        Sparkles sparkles(sf::Vector2f(window.getSize()), 30);
+        sf::Clock clock;
 
         // Input loop for current Pokémon
         while (window.isOpen()) {
@@ -102,8 +99,11 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
             nameText.setString(nickname);
 
             // Clear window and draw background
+            sparkles.update(clock.restart().asSeconds());
+            sf::Vector2i mouse = sf::Mouse::getPosition(window);
             window.clear(sf::Color::White);
             window.draw(bgSprite);
+            sparkles.draw(window);
 
             // Draw prompt
             window.draw(prompt);
@@ -117,8 +117,8 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
             window.draw(nameText);
 
             // Draw continue button and its text
-            window.draw(continueButton);
-            window.draw(continueText);
+            drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(100, 250, 100),
+                       continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 22);
 
             // Draw Pokémon image with border
             sf::FloatRect spriteBounds = sprites[idx].getGlobalBounds();

@@ -3,6 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include <string>
+#include "Assets.h"
+#include "Effects.h"
 
 // Function to display the end screen of the game with result message and play again button
 // Returns true if the player wants to play again, false otherwise
@@ -10,7 +12,7 @@ bool showEndScreen(sf::RenderWindow& window, const std::string& result, sf::Font
     // Create the final message based on the game result
     std::string finalMessage;
     if (result == "You Win!") {
-        finalMessage = "CONGRATULATIONS! \n" + result + "\nYou are a Pokemon Master!";
+        finalMessage = "CONGRATULATIONS! \n" + result + "\nYou are an Element Master!";
     } else if (result == "You Lose!") {
         finalMessage = "BETTER LUCK NEXT TIME! \n" + result + "\nTrain harder and try again!";
     } else {
@@ -34,13 +36,14 @@ bool showEndScreen(sf::RenderWindow& window, const std::string& result, sf::Font
     playAgainButton.setPosition(window.getSize().x / 2 - 100, 300);  // Centered horizontally
     playAgainButton.setFillColor(sf::Color(100, 250, 100)); // Green button
 
-    // "Play Again" button text
-    sf::Text playAgainText("Play Again", font, 24);
-    playAgainText.setFillColor(sf::Color::Black);  // Black text
-    // Center the text inside the button
-    sf::FloatRect buttonTextRect = playAgainText.getLocalBounds();
-    playAgainText.setOrigin(buttonTextRect.left + buttonTextRect.width / 2.0f, buttonTextRect.top + buttonTextRect.height / 2.0f);
-    playAgainText.setPosition(window.getSize().x / 2, 325);
+    // Same night-sky background as the nickname screen, with drifting sparkles
+    sf::Texture bgTexture;
+    bgTexture.loadFromFile(NICKNAME_BG);
+    sf::Sprite bgSprite(bgTexture);
+    bgSprite.setScale((float)window.getSize().x / bgTexture.getSize().x,
+                      (float)window.getSize().y / bgTexture.getSize().y);
+    Sparkles sparkles(sf::Vector2f(window.getSize()), 60);
+    sf::Clock clock;
 
     // Main display loop for end screen
     while (window.isOpen()) {
@@ -61,10 +64,14 @@ bool showEndScreen(sf::RenderWindow& window, const std::string& result, sf::Font
         }
 
         // Render the end screen
-        window.clear(sf::Color::Black);  // Clear with black background
+        sparkles.update(clock.restart().asSeconds());
+        sf::Vector2i mouse = sf::Mouse::getPosition(window);
+        window.clear(sf::Color::Black);
+        window.draw(bgSprite);
+        sparkles.draw(window);
         window.draw(resultText);         // Draw the final result text
-        window.draw(playAgainButton);    // Draw the green "Play Again" button
-        window.draw(playAgainText);      // Draw the button label
+        drawButton(window, playAgainButton.getGlobalBounds(), "Play Again", font, sf::Color(100, 250, 100),
+                   playAgainButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 24);
         window.display();                // Display everything
     }
     return false;  // If window is closed, return false

@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include "Assets.h"
+#include "Effects.h"
 
 // Function to show the welcome screen with a background and a Continue button
 void showWelcomeScreen(sf::RenderWindow& window) {
@@ -27,18 +28,13 @@ void showWelcomeScreen(sf::RenderWindow& window) {
         return; // Exit if font fails to load
     }
 
-    // Create Continue button as a green rectangle
+    // Continue button area; drawn with drawButton so it lights up under the mouse
     sf::RectangleShape continueButton(sf::Vector2f(200, 50));
-    continueButton.setFillColor(sf::Color(100, 250, 100));
     continueButton.setPosition(window.getSize().x / 2 - 100, window.getSize().y - 80);
 
-    // Text label for the Continue button
-    sf::Text continueText("Continue", font, 24);
-    continueText.setFillColor(sf::Color::Black);
-    // Center the text within the button
-    sf::FloatRect textRect = continueText.getLocalBounds();
-    continueText.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
-    continueText.setPosition(window.getSize().x / 2, window.getSize().y - 55);
+    Sparkles sparkles(sf::Vector2f(window.getSize()), 50);
+    sf::Clock clock;
+
 
     // Main loop to keep the window open until Continue is clicked or window closed
     while (window.isOpen()) {
@@ -56,10 +52,14 @@ void showWelcomeScreen(sf::RenderWindow& window) {
             }
         }
 
+        sparkles.update(clock.restart().asSeconds());
+        sf::Vector2i mouse = sf::Mouse::getPosition(window);
+
         window.clear();               // Clear the window for new frame
         window.draw(bgSprite);        // Draw the background image
-        window.draw(continueButton);  // Draw the Continue button
-        window.draw(continueText);    // Draw the button text
+        sparkles.draw(window);
+        drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(255, 214, 140),
+                   continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 24);
         window.display();             // Display everything on the screen
     }
 }
