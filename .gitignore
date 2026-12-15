@@ -1,5 +1,5 @@
 main
-test_creature
+test_pokemon
 test_game
 *.exe
 *.o

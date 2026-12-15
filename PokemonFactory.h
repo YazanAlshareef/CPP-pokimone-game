@@ -1,7 +1,7 @@
-#ifndef CREATURE_FACTORY_H
-#define CREATURE_FACTORY_H
+#ifndef POKEMON_FACTORY_H
+#define POKEMON_FACTORY_H
 
-// Builds creatures from a type name and cleans player-typed names.
+// Builds pokemon from a type name and cleans player-typed names.
 // No SFML here, so tests can include it.
 
 #include <algorithm>
@@ -9,7 +9,7 @@
 #include <memory>
 #include <string>
 
-#include "Creature.h"
+#include "Pokemon.h"
 #include "FireType.h"
 #include "WaterType.h"
 #include "EarthType.h"
@@ -40,9 +40,9 @@ inline std::string cleanName(const std::string& raw, const std::string& fallback
     return out;
 }
 
-// Creates a creature of the named type ("Fire", "fire", ...). Returns nullptr
+// Creates a pokemon of the named type ("Fire", "fire", ...). Returns nullptr
 // for an unknown type.
-inline std::unique_ptr<Creature> makeCreature(const std::string& type, const std::string& rawName) {
+inline std::unique_ptr<Pokemon> makePokemon(const std::string& type, const std::string& rawName) {
     std::string t = type;
     std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return std::tolower(c); });
     std::string name = cleanName(rawName);

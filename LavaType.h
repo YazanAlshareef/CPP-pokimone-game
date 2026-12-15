@@ -1,14 +1,14 @@
 #ifndef LAVATYPE_H
 #define LAVATYPE_H
 
-#include "FireType.h"  // LavaType is a specialized form of FireType Creature
+#include "FireType.h"  // LavaType is a specialized form of FireType Pokemon
 
 // LavaType.h
-// Defines the LavaType Creature class, which inherits from the FireType class
+// Defines the LavaType Pokemon class, which inherits from the FireType class
 
 class LavaType : public FireType {
 public:
-    // Constructor to initialize LavaType Creature with a name
+    // Constructor to initialize LavaType Pokemon with a name
     LavaType(const std::string& name) : FireType(name) {}
 
     // Reported as its own type so the type chart's Lava rows apply

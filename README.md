@@ -1,8 +1,8 @@
-# Creature-style battle game (C++ / SFML)
+# Pokemon-style battle game (C++ / SFML)
 
-An unofficial, original turn-based battle game written for a university object-oriented programming course. It is not affiliated with any commercial game franchise (see `ASSETS.md`). You enter a trainer name, pick creatures of different elemental types, give them nicknames, and battle a computer trainer. Type effectiveness changes how much damage each attack does.
+An unofficial fan-made turn-based battle game written for a university object-oriented programming course. It is not affiliated with or endorsed by Nintendo, Game Freak or The Pokémon Company, and uses none of their artwork, characters or music (see `ASSETS.md`). You enter a trainer name, pick Pokemon of different elemental types, give them nicknames, and battle a computer trainer. Type effectiveness changes how much damage each attack does.
 
-The code shows the OOP ideas the course covered: a `Creature` base class with one subclass per type (`FireType`, `WaterType`, `LavaType` and so on), a `Trainer` that owns a team, a `TypeEffectiveness` table, and separate screen classes for each step of the game.
+The code shows the OOP ideas the course covered: a `Pokemon` base class with one subclass per type (`FireType`, `WaterType`, `LavaType` and so on), a `Trainer` that owns a team, a `TypeEffectiveness` table, and separate screen classes for each step of the game.
 
 ![Battle with the attack animation](docs/battle.gif)
 
@@ -57,12 +57,12 @@ CI runs the tests, the sanitizer build, the SFML build and a short start-up chec
 - `Anim.h`: the animation maths (easing, bobbing, health bar colour, the curved path of an attack). No SFML, so it has a test.
 - `Effects.h`: drifting sparkles, buttons that light up under the mouse, the health bar and the colour of each type.
 - `tools/make_music.py`: writes the background music loop `assets/bgm.ogg` from scratch (`pip install numpy`, needs `ffmpeg`).
-- `tools/make_backgrounds.py`: draws the five screen backgrounds in `assets/` from gradients, shapes and the creature images (`pip install pillow numpy`).
-- `*Type.h`: one class per creature type.
+- `tools/make_backgrounds.py`: draws the five screen backgrounds in `assets/` from gradients, shapes and the Pokemon images (`pip install pillow numpy`).
+- `*Type.h`: one class per Pokemon type.
 - `*Screen.h`, `InputScreens.h`: welcome, name, selection and nickname screens.
-- `CreatureFactory.h`: builds a creature from a type name and cleans typed names (printable ASCII, 20 characters).
+- `PokemonFactory.h`: builds a Pokemon from a type name and cleans typed names (printable ASCII, 20 characters).
 - `GameManager.h`: the 3v3 battle rules. It owns both teams and has no SFML, so it is tested on its own.
-- `test_Creature.cpp`, `test_Game.cpp`, `test_Battle.cpp`, `test_Anim.cpp`, `test_Assets.cpp`: tests.
+- `test_Pokemon.cpp`, `test_Game.cpp`, `test_Battle.cpp`, `test_Anim.cpp`, `test_Assets.cpp`: tests.
 - `assets/`: images, font and music. Sources and licences are in `ASSETS.md`.
 
 ## Notes

@@ -14,14 +14,14 @@
 #include "Assets.h"
 #include "WelcomeScreen.h"
 #include "InputScreens.h"
-#include "CreatureSelectionScreen.h"
+#include "PokemonSelectionScreen.h"
 #include "NicknameScreen.h"
 #include "GameManager.h"
 #include "EndScreen.h"
 #include "Anim.h"
 #include "Effects.h"
 
-#include "CreatureFactory.h"
+#include "PokemonFactory.h"
 
 // Everything the battle screen draws, so an attack animation can redraw the
 // same scene frame after frame with small changes on top.
@@ -38,7 +38,7 @@ struct Scene
     bool showUltimate = true;
     std::vector<std::string> log;
 
-    // Move the shown HP toward the real HP. Snaps when a new creature comes in.
+    // Move the shown HP toward the real HP. Snaps when a new pokemon comes in.
     void update(float dt)
     {
         time += dt;
@@ -61,9 +61,9 @@ void drawOutlinedText(sf::RenderWindow &window, sf::Font &font, const std::strin
     window.draw(t);
 }
 
-// One side of the arena: a glow under the creature, a framed picture, and a
+// One side of the arena: a glow under the pokemon, a framed picture, and a
 // slow up-and-down bob. The pad in the background stays put.
-void drawCreature(sf::RenderWindow &window, sf::Sprite &sprite, sf::Vector2f base, sf::Vector2f offset,
+void drawPokemon(sf::RenderWindow &window, sf::Sprite &sprite, sf::Vector2f base, sf::Vector2f offset,
                   sf::Color tint, sf::Color frameColor, float time, float phase)
 {
     float bob = anim::bob(time + phase, 4.f, 2.2f);
@@ -93,8 +93,8 @@ void drawScene(sf::RenderWindow &window, sf::Font &font, sf::Sprite &bg, sf::Spr
                sf::Sprite &cpuSprite, const Scene &s)
 {
     window.draw(bg);
-    drawCreature(window, playerSprite, s.playerBase, s.playerOffset, s.playerTint, s.playerFrame, s.time, 0.f);
-    drawCreature(window, cpuSprite, s.cpuBase, s.cpuOffset, s.cpuTint, s.cpuFrame, s.time, 1.1f);
+    drawPokemon(window, playerSprite, s.playerBase, s.playerOffset, s.playerTint, s.playerFrame, s.time, 0.f);
+    drawPokemon(window, cpuSprite, s.cpuBase, s.cpuOffset, s.cpuTint, s.cpuFrame, s.time, 1.1f);
 
     // Names, health bars and HP numbers
     drawOutlinedText(window, font, s.playerLabel, 26, 50, 38);
@@ -266,7 +266,7 @@ bool playAttack(sf::RenderWindow &window, sf::Font &font, sf::Sprite &bg, sf::Sp
 
 // Loads a type's picture into a sprite scaled to 150x150. If the file is
 // missing the sprite stays empty and the game carries on.
-static void loadCreatureSprite(sf::Texture &texture, sf::Sprite &sprite, const std::string &type)
+static void loadPokemonSprite(sf::Texture &texture, sf::Sprite &sprite, const std::string &type)
 {
     if (!texture.loadFromFile(typeImageFile(type)))
     {
@@ -296,26 +296,26 @@ static Outcome runGame(sf::Font &font)
     if (trainerName.empty())
         return Outcome::Quit; // Exit if player cancels
 
-    // Creature selection screen
-    sf::RenderWindow selectWindow(sf::VideoMode(800, 600), "Choose 3 Creatures");
-    std::vector<std::string> chosenTypes = selectCreatures(selectWindow, font);
+    // Pokemon selection screen
+    sf::RenderWindow selectWindow(sf::VideoMode(800, 600), "Choose 3 Pokemon");
+    std::vector<std::string> chosenTypes = selectPokemon(selectWindow, font);
     if (chosenTypes.size() != GameManager::TEAM_SIZE)
         return Outcome::Quit; // Exit if player cancels
 
     // Nickname input screen
-    sf::RenderWindow nicknameWindow(sf::VideoMode(800, 600), "Nickname Your Creatures");
+    sf::RenderWindow nicknameWindow(sf::VideoMode(800, 600), "Nickname Your Pokemon");
     std::vector<std::string> nicknames = getNicknames(nicknameWindow, font, chosenTypes);
     if (nicknames.size() != GameManager::TEAM_SIZE)
         return Outcome::Quit; // Exit if player cancels
 
     // Create player's team based on chosen types
-    std::vector<std::unique_ptr<Creature>> playerTeam;
+    std::vector<std::unique_ptr<Pokemon>> playerTeam;
     for (int i = 0; i < GameManager::TEAM_SIZE; ++i)
     {
-        std::unique_ptr<Creature> c = makeCreature(chosenTypes[i], nicknames[i]);
+        std::unique_ptr<Pokemon> c = makePokemon(chosenTypes[i], nicknames[i]);
         if (!c)
         {
-            std::cerr << "Unknown creature type: " << chosenTypes[i] << std::endl;
+            std::cerr << "Unknown pokemon type: " << chosenTypes[i] << std::endl;
             return Outcome::Quit;
         }
         playerTeam.push_back(std::move(c));
@@ -324,9 +324,9 @@ static Outcome runGame(sf::Font &font)
     // Create CPU team
     std::vector<std::string> cpuTypes = {"Fire", "Water", "Electric"};
     std::vector<std::string> cpuNames = {"InfernoBot", "AquaBot", "ZappyBot"};
-    std::vector<std::unique_ptr<Creature>> cpuTeam;
+    std::vector<std::unique_ptr<Pokemon>> cpuTeam;
     for (int i = 0; i < GameManager::TEAM_SIZE; ++i)
-        cpuTeam.push_back(makeCreature(cpuTypes[i], cpuNames[i]));
+        cpuTeam.push_back(makePokemon(cpuTypes[i], cpuNames[i]));
 
     // The manager owns both teams
     GameManager game(std::move(playerTeam), std::move(cpuTeam));
@@ -340,11 +340,11 @@ static Outcome runGame(sf::Font &font)
     if (bgTexture.getSize().x > 0 && bgTexture.getSize().y > 0)
         bgSprite.setScale(800.0f / bgTexture.getSize().x, 600.0f / bgTexture.getSize().y); // Scale to fit window
 
-    // Load initial player and CPU creature images
+    // Load initial player and CPU pokemon images
     sf::Texture playerTexture, cpuTexture;
     sf::Sprite playerSprite, cpuSprite;
-    loadCreatureSprite(playerTexture, playerSprite, chosenTypes[0]);
-    loadCreatureSprite(cpuTexture, cpuSprite, cpuTypes[0]);
+    loadPokemonSprite(playerTexture, playerSprite, chosenTypes[0]);
+    loadPokemonSprite(cpuTexture, cpuSprite, cpuTypes[0]);
 
     // Setup battle window and flags
     sf::RenderWindow battleWindow(sf::VideoMode(800, 600), "3v3 Battle");
@@ -356,15 +356,15 @@ static Outcome runGame(sf::Font &font)
     Scene scene;
     scene.playerBase = sf::Vector2f(125, 245);
     scene.cpuBase = sf::Vector2f(525, 245);
-    scene.shownPlayerHp = (float)game.getPlayerCreature()->getHP();
-    scene.shownCpuHp = (float)game.getCpuCreature()->getHP();
+    scene.shownPlayerHp = (float)game.getPlayerPokemon()->getHP();
+    scene.shownCpuHp = (float)game.getCpuPokemon()->getHP();
     sf::Clock frameClock;
 
     while (battleWindow.isOpen())
     {
-        // Get active creatures (the battle ends before either side runs out, so these are not null)
-        Creature *player = game.getPlayerCreature();
-        Creature *cpu = game.getCpuCreature();
+        // Get active pokemon (the battle ends before either side runs out, so these are not null)
+        Pokemon *player = game.getPlayerPokemon();
+        Pokemon *cpu = game.getCpuPokemon();
 
         sf::Event event;
         while (battleWindow.pollEvent(event))
@@ -408,7 +408,7 @@ static Outcome runGame(sf::Font &font)
             }
         }
 
-        // CPU's turn: decide to attack or use ultimate. A creature that just
+        // CPU's turn: decide to attack or use ultimate. A pokemon that just
         // fainted does not get to answer back.
         if (!playerTurn && !game.isCpuFainted())
         {
@@ -437,31 +437,31 @@ static Outcome runGame(sf::Font &font)
         }
         else if (!playerTurn)
         {
-            playerTurn = true; // CPU creature fainted before it could act
+            playerTurn = true; // CPU pokemon fainted before it could act
         }
 
-        // Check if CPU creature fainted
+        // Check if CPU pokemon fainted
         if (game.isCpuFainted())
         {
             game.nextCpu();
             currentCpuIndex++;
             if (!game.isBattleOver())
             {
-                loadCreatureSprite(cpuTexture, cpuSprite, cpuTypes[currentCpuIndex]);
-                scene.shownCpuHp = (float)game.getCpuCreature()->getHP(); // new creature: full bar at once
+                loadPokemonSprite(cpuTexture, cpuSprite, cpuTypes[currentCpuIndex]);
+                scene.shownCpuHp = (float)game.getCpuPokemon()->getHP(); // new pokemon: full bar at once
             }
         }
 
-        // Check if player creature fainted
+        // Check if player pokemon fainted
         if (game.isPlayerFainted())
         {
             game.nextPlayer();
-            playerUsedUltimate = false; // Reset ultimate usage for next creature
+            playerUsedUltimate = false; // Reset ultimate usage for next pokemon
             currentPlayerIndex++;
             if (!game.isBattleOver())
             {
-                loadCreatureSprite(playerTexture, playerSprite, chosenTypes[currentPlayerIndex]);
-                scene.shownPlayerHp = (float)game.getPlayerCreature()->getHP();
+                loadPokemonSprite(playerTexture, playerSprite, chosenTypes[currentPlayerIndex]);
+                scene.shownPlayerHp = (float)game.getPlayerPokemon()->getHP();
             }
         }
 
@@ -475,9 +475,9 @@ static Outcome runGame(sf::Font &font)
             return showEndScreen(endWindow, result, font) ? Outcome::PlayAgain : Outcome::Quit;
         }
 
-        // Update what the scene shows for the current creatures
-        player = game.getPlayerCreature();
-        cpu = game.getCpuCreature();
+        // Update what the scene shows for the current pokemon
+        player = game.getPlayerPokemon();
+        cpu = game.getCpuPokemon();
         scene.playerLabel = chosenTypes[currentPlayerIndex] + " (" + player->getName() + ")";
         scene.cpuLabel = cpuTypes[currentCpuIndex] + " (" + cpu->getName() + ")";
         scene.playerHp = player->getHP();

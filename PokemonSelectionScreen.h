@@ -1,5 +1,5 @@
-#ifndef CREATURE_SELECTION_SCREEN_H
-#define CREATURE_SELECTION_SCREEN_H
+#ifndef POKEMON_SELECTION_SCREEN_H
+#define POKEMON_SELECTION_SCREEN_H
 
 #include <SFML/Graphics.hpp>
 #include "Assets.h"
@@ -9,8 +9,8 @@
 #include <string>
 #include <algorithm>
 
-// Function to select 3 Creature types by clicking text buttons
-std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& font) {
+// Function to select 3 Pokemon types by clicking text buttons
+std::vector<std::string> selectPokemon(sf::RenderWindow& window, sf::Font& font) {
     // Load background image for selection screen
     sf::Texture bgTexture;
     if (!bgTexture.loadFromFile(SELECTION_BG)) {
@@ -22,7 +22,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
         (float)window.getSize().y / bgTexture.getSize().y
     );
 
-    // Creature types (including Tsunami and Lava)
+    // Pokemon types (including Tsunami and Lava)
     std::vector<std::string> types = {
         "Fire", "Water", "Earth", "Electric", "Air",
         "Cyberpunk", "Shadow", "Magic", "Ice", "Scorpion",
@@ -39,7 +39,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
         typeTexts.push_back(text);
     }
 
-    std::vector<std::string> chosen;  // Stores selected Creature types
+    std::vector<std::string> chosen;  // Stores selected Pokemon types
 
     // Continue button setup
     sf::RectangleShape continueButton(sf::Vector2f(200, 50));
@@ -62,7 +62,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                 sf::Vector2i mousePos = sf::Mouse::getPosition(window);
 
-                // Check if player clicked on a Creature type
+                // Check if player clicked on a Pokemon type
                 for (size_t i = 0; i < typeTexts.size(); ++i) {
                     if (typeTexts[i].getGlobalBounds().contains(mousePos.x, mousePos.y)) {
                         // If already chosen, deselect it
@@ -81,7 +81,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
                 // Check if player clicked Continue button (only if 3 chosen)
                 if (chosen.size() == 3 && continueButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
                     window.close();
-                    return chosen; // Return chosen Creature types
+                    return chosen; // Return chosen Pokemon types
                 }
             }
         }
@@ -95,7 +95,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
         window.draw(bgSprite);
         sparkles.draw(window);
 
-        // Draw Creature type options with semi-transparent box behind text
+        // Draw Pokemon type options with semi-transparent box behind text
         for (size_t i = 0; i < typeTexts.size(); ++i) {
             const sf::Text& text = typeTexts[i];
             sf::FloatRect textBounds = text.getGlobalBounds();
@@ -112,7 +112,7 @@ std::vector<std::string> selectCreatures(sf::RenderWindow& window, sf::Font& fon
             window.draw(text);
         }
 
-        // Draw Continue button if player has chosen 3 Creature
+        // Draw Continue button if player has chosen 3 Pokemon
         if (chosen.size() == 3) {
             drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(100, 250, 100),
                        continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 24);
