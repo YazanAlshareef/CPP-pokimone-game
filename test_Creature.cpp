@@ -5,18 +5,18 @@
 #include "EarthType.h"
 #include "ElectricType.h"
 
-// Test that Pokémon initializes correctly
-void testPokemonInitialization() {
-    FireType f("Charizard"); // Create a FireType Pokémon named Charizard
-    assert(f.getName() == "Charizard");       // Check name is set correctly
+// Test that Creature initializes correctly
+void testCreatureInitialization() {
+    FireType f("Emberling"); // Create a FireType Creature named Emberling
+    assert(f.getName() == "Emberling");       // Check name is set correctly
     assert(f.getHP() == f.getMaxHP());         // Check HP initialized to max HP
     assert(f.getType() == "Fire");             // Check type is Fire
 }
 
 // Test that attack reduces target's HP
 void testAttackDamage() {
-    FireType f("Charmander");                   // Attacker: FireType
-    WaterType w("Squirtle");                    // Defender: WaterType
+    FireType f("Sparky");                   // Attacker: FireType
+    WaterType w("Bubbles");                    // Defender: WaterType
 
     int oldHP = w.getHP();                      // Save old HP
     f.attack(w);                               // Attack WaterType
@@ -25,8 +25,8 @@ void testAttackDamage() {
 
 // Test that ultimate attack works and can only be used once
 void testUltimate() {
-    EarthType e("Golem");                       // Attacker: EarthType
-    ElectricType el("Pikachu");                 // Defender: ElectricType
+    EarthType e("Rocky");                       // Attacker: EarthType
+    ElectricType el("Zippy");                 // Defender: ElectricType
 
     int oldHP = el.getHP();                     // Save old HP
     e.useUltimate(el);                         // Use ultimate on defender
@@ -35,10 +35,10 @@ void testUltimate() {
 }
 
 int main() {
-    std::cout << "=== Running test_Pokemon.cpp ===" << std::endl;
+    std::cout << "=== Running test_Creature.cpp ===" << std::endl;
 
-    testPokemonInitialization();                // Run initialization test
-    std::cout << "✅ testPokemonInitialization passed!" << std::endl;
+    testCreatureInitialization();                // Run initialization test
+    std::cout << "✅ testCreatureInitialization passed!" << std::endl;
 
     testAttackDamage();                          // Run attack damage test
     std::cout << "✅ testAttackDamage passed!" << std::endl;
@@ -46,6 +46,6 @@ int main() {
     testUltimate();                             // Run ultimate attack test
     std::cout << "✅ testUltimate passed!" << std::endl;
 
-    std::cout << "All Pokémon tests passed!" << std::endl;
+    std::cout << "All Creature tests passed!" << std::endl;
     return 0;
 }
