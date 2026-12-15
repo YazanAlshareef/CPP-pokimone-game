@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <random>
-#include "Pokemon.h"
+#include "Creature.h"
 #include "TypeEffectiveness.h"
 
 // Generates a random damage value between min and max (inclusive)
@@ -31,21 +31,21 @@ void drawHealthBar(sf::RenderWindow& window, int x, int y, int hp) {
     window.draw(health);
 }
 
-// Main battle loop for a single Pokémon-vs-Pokémon battle screen
-void battleScreen(sf::RenderWindow& window, sf::Font& font, Pokemon* playerPokemon, Pokemon* cpuPokemon) {
+// Main battle loop for a single Creature-vs-Creature battle screen
+void battleScreen(sf::RenderWindow& window, sf::Font& font, Creature* playerCreature, Creature* cpuCreature) {
     TypeEffectiveness typeChart;  // Damage multiplier chart
     bool playerTurn = true;       // Flag to track whose turn it is
     bool ultimateUsed = false;    // Track if player used ultimate
     bool battleOver = false;      // Track if battle is over
     std::string result = "";      // Result message (win/lose)
 
-    // Text for player Pokémon's name
-    sf::Text playerText(playerPokemon->getName(), font, 24);
+    // Text for player Creature's name
+    sf::Text playerText(playerCreature->getName(), font, 24);
     playerText.setPosition(50, 50);
     playerText.setFillColor(sf::Color::Black);
 
-    // Text for CPU Pokémon's name
-    sf::Text cpuText(cpuPokemon->getName(), font, 24);
+    // Text for CPU Creature's name
+    sf::Text cpuText(cpuCreature->getName(), font, 24);
     cpuText.setPosition(550, 50);
     cpuText.setFillColor(sf::Color::Black);
 
@@ -89,8 +89,8 @@ void battleScreen(sf::RenderWindow& window, sf::Font& font, Pokemon* playerPokem
                 // Player clicks attack button
                 if (attackButton.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y))) {
                     int base = getRandomDamage(25, 40);
-                    float multiplier = typeChart.getMultiplier(playerPokemon->getType(), cpuPokemon->getType());
-                    cpuPokemon->takeDamage(base * multiplier); // Apply damage to CPU Pokémon
+                    float multiplier = typeChart.getMultiplier(playerCreature->getType(), cpuCreature->getType());
+                    cpuCreature->takeDamage(base * multiplier); // Apply damage to CPU Creature
                     playerTurn = false; // End player's turn
                 }
 
@@ -98,8 +98,8 @@ void battleScreen(sf::RenderWindow& window, sf::Font& font, Pokemon* playerPokem
                 if (!ultimateUsed && ultimateButton.getGlobalBounds().contains(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y))) {
                     int base = getRandomDamage(25, 40);
                     int ultimate = static_cast<int>(base * 2.0f); // Double damage for ultimate
-                    float multiplier = typeChart.getMultiplier(playerPokemon->getType(), cpuPokemon->getType());
-                    cpuPokemon->takeDamage(ultimate * multiplier); // Apply ultimate damage
+                    float multiplier = typeChart.getMultiplier(playerCreature->getType(), cpuCreature->getType());
+                    cpuCreature->takeDamage(ultimate * multiplier); // Apply ultimate damage
                     ultimateUsed = true; // Mark ultimate as used
                     playerTurn = false; // End player's turn
                 }
@@ -109,16 +109,16 @@ void battleScreen(sf::RenderWindow& window, sf::Font& font, Pokemon* playerPokem
         // CPU's turn if player's turn is over and battle is not over
         if (!playerTurn && !battleOver) {
             int base = getRandomDamage(25, 40);
-            float multiplier = typeChart.getMultiplier(cpuPokemon->getType(), playerPokemon->getType());
-            playerPokemon->takeDamage(base * multiplier); // CPU attacks player
+            float multiplier = typeChart.getMultiplier(cpuCreature->getType(), playerCreature->getType());
+            playerCreature->takeDamage(base * multiplier); // CPU attacks player
             playerTurn = true; // Return control to player
         }
 
         // Check if battle is over
-        if (!cpuPokemon->isAlive() && !battleOver) {
+        if (!cpuCreature->isAlive() && !battleOver) {
             result = "You Win!";
             battleOver = true;
-        } else if (!playerPokemon->isAlive() && !battleOver) {
+        } else if (!playerCreature->isAlive() && !battleOver) {
             result = "You Lose!";
             battleOver = true;
         }
@@ -131,8 +131,8 @@ void battleScreen(sf::RenderWindow& window, sf::Font& font, Pokemon* playerPokem
         window.draw(playerText);
         window.draw(cpuText);
 
-        drawHealthBar(window, 50, 100, playerPokemon->getHP());
-        drawHealthBar(window, 550, 100, cpuPokemon->getHP());
+        drawHealthBar(window, 50, 100, playerCreature->getHP());
+        drawHealthBar(window, 550, 100, cpuCreature->getHP());
 
         // Draw buttons if battle ongoing
         if (!battleOver) {

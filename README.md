@@ -1,8 +1,8 @@
-# Pokemon-style battle game (C++ / SFML)
+# Creature-style battle game (C++ / SFML)
 
-A turn-based battle game written for a university object-oriented programming course. You enter a trainer name, pick creatures of different elemental types, give them nicknames, and battle a computer trainer. Type effectiveness changes how much damage each attack does.
+An unofficial, original turn-based battle game written for a university object-oriented programming course. It is not affiliated with any commercial game franchise (see `ASSETS.md`). You enter a trainer name, pick creatures of different elemental types, give them nicknames, and battle a computer trainer. Type effectiveness changes how much damage each attack does.
 
-The code shows the OOP ideas the course covered: a `Pokemon` base class with one subclass per type (`FireType`, `WaterType`, `LavaType` and so on), a `Trainer` that owns a team, a `TypeEffectiveness` table, and separate screen classes for each step of the game.
+The code shows the OOP ideas the course covered: a `Creature` base class with one subclass per type (`FireType`, `WaterType`, `LavaType` and so on), a `Trainer` that owns a team, a `TypeEffectiveness` table, and separate screen classes for each step of the game.
 
 ![Battle with the attack animation](docs/battle.gif)
 
@@ -31,6 +31,8 @@ main.exe
 
 Copy the SFML `.dll` files from `SFML_DIR/bin` next to `main.exe`. Run the game from the repository folder so it can find `assets/`.
 
+Windows notes: use the MinGW build of SFML that matches your compiler (same version and the same 32 or 64 bit), and `mingw32-make` if `make` is not installed. If the game closes at once, the usual cause is a missing `.dll` or running it from another folder. `make sanitize` is not available on MinGW. Without a sound device the game still runs and the music is skipped.
+
 ## Tests
 
 The tests do not need SFML:
@@ -39,7 +41,13 @@ The tests do not need SFML:
 make test
 ```
 
-CI runs the tests and the SFML build on Ubuntu 24.04 for every push and pull request.
+To run the same tests with AddressSanitizer and UndefinedBehaviorSanitizer (Linux or macOS):
+
+```bash
+make sanitize
+```
+
+CI runs the tests, the sanitizer build, the SFML build and a short start-up check of the game on Ubuntu 24.04 for every push and pull request.
 
 ## Files
 
@@ -48,8 +56,17 @@ CI runs the tests and the SFML build on Ubuntu 24.04 for every push and pull req
 - `trainer_input.cpp`: stand-alone prototype of the name screen (`make name_input`, then `./trainer_input`).
 - `Anim.h`: the animation maths (easing, bobbing, health bar colour, the curved path of an attack). No SFML, so it has a test.
 - `Effects.h`: drifting sparkles, buttons that light up under the mouse, the health bar and the colour of each type.
+- `tools/make_music.py`: writes the background music loop `assets/bgm.ogg` from scratch (`pip install numpy`, needs `ffmpeg`).
 - `tools/make_backgrounds.py`: draws the five screen backgrounds in `assets/` from gradients, shapes and the creature images (`pip install pillow numpy`).
 - `*Type.h`: one class per creature type.
 - `*Screen.h`, `InputScreens.h`: welcome, name, selection and nickname screens.
-- `test_Pokemon.cpp`, `test_Game.cpp`, `test_Anim.cpp`, `test_Assets.cpp`: tests.
-- `assets/`: images, font and music. The font is Liberation Sans, under the SIL Open Font License (`assets/OFL.txt`).
+- `CreatureFactory.h`: builds a creature from a type name and cleans typed names (printable ASCII, 20 characters).
+- `GameManager.h`: the 3v3 battle rules. It owns both teams and has no SFML, so it is tested on its own.
+- `test_Creature.cpp`, `test_Game.cpp`, `test_Battle.cpp`, `test_Anim.cpp`, `test_Assets.cpp`: tests.
+- `assets/`: images, font and music. Sources and licences are in `ASSETS.md`.
+
+## Notes
+
+- If the music file is missing or there is no sound device, the game prints a message and runs without music.
+- Names you type are cut to 20 printable ASCII characters.
+- Git history still contains `assets/bgm.flac`, a commercial soundtrack track that is no longer used. It is not in the current files. Purging it from history needs a history rewrite by the repository owner.

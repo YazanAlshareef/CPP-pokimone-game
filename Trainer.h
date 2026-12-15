@@ -4,16 +4,16 @@
 #include <iostream>
 #include <vector>
 #include <memory>
-#include "Pokemon.h"
+#include "Creature.h"
 #include <fstream>
 
 using namespace std;
 
-// Trainer class represents a Pokémon Trainer with a team of Pokémon
+// Trainer class represents a Creature Trainer with a team of Creature
 class Trainer {
 private:
     string name;                             // Trainer's name
-    vector<shared_ptr<Pokemon>> team;       // Team of up to 3 Pokémon (shared pointers)
+    vector<shared_ptr<Creature>> team;       // Team of up to 3 Creature (shared pointers)
 
 public:
     // Constructor to initialize trainer name
@@ -24,27 +24,28 @@ public:
         return name;
     }
 
-    // Add a Pokémon to the team if team has less than 3 Pokémon
-    void addPokemon(shared_ptr<Pokemon> pokemon) {
+    // Add a Creature to the team if team has less than 3 Creature
+    void addCreature(shared_ptr<Creature> creature) {
+        if (!creature) return;  // Ignore an empty pointer
         if (team.size() < 3) {
-            team.push_back(pokemon);
+            team.push_back(creature);
         } else {
             cout << "Team is full!" << endl; // Notify if team already full
         }
     }
 
-    // Get the first alive Pokémon from the team as the active Pokémon
-    shared_ptr<Pokemon> getActivePokemon() const {
+    // Get the first alive Creature from the team as the active Creature
+    shared_ptr<Creature> getActiveCreature() const {
         for (const auto& poke : team) {
             if (poke->isAlive()) {
                 return poke;
             }
         }
-        return nullptr; // No alive Pokémon found
+        return nullptr; // No alive Creature found
     }
 
-    // Check if the trainer has at least one alive Pokémon
-    bool hasAlivePokemon() const {
+    // Check if the trainer has at least one alive Creature
+    bool hasAliveCreature() const {
         for (const auto& poke : team) {
             if (poke->isAlive()) {
                 return true;
@@ -53,12 +54,12 @@ public:
         return false;
     }
 
-    // Placeholder for logic to switch to next available Pokémon (not implemented yet)
-    void nextAvailablePokemon() {
+    // Placeholder for logic to switch to next available Creature (not implemented yet)
+    void nextAvailableCreature() {
         // Could implement forced switch or rotation here
     }
 
-    // Display each Pokémon's name, type, and current HP; show if fainted
+    // Display each Creature's name, type, and current HP; show if fainted
     void displayTeam() const {
         for (const auto& poke : team) {
             cout << poke->getName() << " [" << poke->getType() << "] - HP: "
@@ -70,14 +71,17 @@ public:
         }
     }
 
-    // Save team info to file: name, type, current/max HP for each Pokémon
-    void saveToFile(const string& filename) const {
+    // Save team info to file: name, type, current/max HP for each Creature
+    // Returns false if the file could not be written.
+    bool saveToFile(const string& filename) const {
         ofstream out(filename);
+        if (!out) return false;
         for (const auto& poke : team) {
             out << poke->getName() << "," << poke->getType()
-                << "," << poke->getHP() << "/" << poke->getMaxHP() << endl;
+                << "," << poke->getHP() << "/" << poke->getMaxHP() << "\n";
         }
         out.close();
+        return !out.fail();
     }
 };
 

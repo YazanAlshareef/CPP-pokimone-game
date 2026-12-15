@@ -1,5 +1,5 @@
 main
-test_pokemon
+test_creature
 test_game
 *.exe
 *.o
@@ -7,3 +7,6 @@ console_game
 trainer_input
 test_assets
 test_anim
+test_battle
+san_*
+player_team.txt

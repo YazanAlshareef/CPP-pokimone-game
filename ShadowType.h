@@ -1,21 +1,21 @@
-#include "Pokemon.h"
+#include "Creature.h"
 #include "TypeEffectiveness.h"
 
 //ShadowType.h
-// Defines the ShadowType Pokémon class, which inherits from the abstract base class "Pokemon"
-class ShadowType : public Pokemon {
+// Defines the ShadowType Creature class, which inherits from the abstract base class "Creature"
+class ShadowType : public Creature {
 public:
     // Constructor: initializes name, HP (90), and attack power (27)
-    ShadowType(string n) : Pokemon(n, 90, 27) {}
+    ShadowType(string n) : Creature(n, 90, 27) {}
 
-    // Return the Pokémon type
+    // Return the Creature type
     string getType() const override { return "Shadow"; }
 
     // Return the passive ability description
     string getPassive() const override { return "Hides for 1 turn (invulnerable)"; }
 
     // Basic attack implementation
-    void attack(Pokemon& target) override {
+    void attack(Creature& target) override {
         TypeEffectiveness te; // Create TypeEffectiveness object to get multipliers
         float mod = te.getMultiplier("Shadow", target.getType()); // Get type advantage multiplier
         int dmg = static_cast<int>(attackPower * mod); // Calculate damage
@@ -25,7 +25,7 @@ public:
     }
 
     // Ultimate move: Shadow Realm
-    void useUltimate(Pokemon& target) override {
+    void useUltimate(Creature& target) override {
         if (!canUseUltimate()) { // Check if ultimate has already been used
             cout << name << " has already used their ultimate!\n";
             return;

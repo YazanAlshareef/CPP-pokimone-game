@@ -6,7 +6,7 @@
 
 using namespace std;
 
-// Class to manage type effectiveness multipliers between Pokémon types
+// Class to manage type effectiveness multipliers between Creature types
 class TypeEffectiveness {
 private:
     // Nested map: attacker type -> (defender type -> damage multiplier)
