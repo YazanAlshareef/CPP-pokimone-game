@@ -1,15 +1,15 @@
-#ifndef CREATURE_H
-#define CREATURE_H
+#ifndef POKEMON_H
+#define POKEMON_H
 
 #include <iostream>
 #include <string>
 
 using namespace std;
 
-// Base class for all Creature types
-class Creature {
+// Base class for all Pokemon types
+class Pokemon {
 protected:
-    string name;       // Creature's name
+    string name;       // Pokemon's name
     int maxHP;         // Maximum HP
     int currentHP;     // Current HP
     int attackPower;   // Base attack power
@@ -17,14 +17,14 @@ protected:
 
 public:
     // Constructor to initialize name, maxHP, attackPower
-    Creature(string n, int hp, int atk) : name(n), maxHP(hp), currentHP(hp), attackPower(atk) {}
+    Pokemon(string n, int hp, int atk) : name(n), maxHP(hp), currentHP(hp), attackPower(atk) {}
 
-    virtual ~Creature() {} // Virtual destructor for proper cleanup in derived classes
+    virtual ~Pokemon() {} // Virtual destructor for proper cleanup in derived classes
 
     // Pure virtual functions to be implemented by derived classes
-    virtual void attack(Creature& target) = 0;         // Basic attack
-    virtual void useUltimate(Creature& target) = 0;    // Ultimate move
-    virtual string getType() const = 0;               // Get Creature type
+    virtual void attack(Pokemon& target) = 0;         // Basic attack
+    virtual void useUltimate(Pokemon& target) = 0;    // Ultimate move
+    virtual string getType() const = 0;               // Get Pokemon type
     virtual string getPassive() const = 0;            // Get passive ability (if any)
 
     // Take damage, reducing current HP but not below zero
@@ -33,23 +33,23 @@ public:
         if (currentHP < 0) currentHP = 0;
     }
 
-    // Heal Creature by a certain amount, not exceeding maxHP
+    // Heal Pokemon by a certain amount, not exceeding maxHP
     void heal(int amount) {
         currentHP += amount;
         if (currentHP > maxHP) currentHP = maxHP;
     }
 
-    // Check if Creature has fainted (HP 0 or below)
+    // Check if Pokemon has fainted (HP 0 or below)
     bool isFainted() const {
         return currentHP <= 0;
     }
 
-    // Check if Creature is alive (not fainted)
+    // Check if Pokemon is alive (not fainted)
     bool isAlive() const {
         return !isFainted();
     }
 
-    // Check if Creature can use ultimate attack (only once)
+    // Check if Pokemon can use ultimate attack (only once)
     bool canUseUltimate() const {
         return !hasUsedUltimate;
     }
@@ -65,8 +65,8 @@ public:
     int getMaxHP() const { return maxHP; }
     int getAttackPower() const { return attackPower; }
 
-    // Friend function to output Creature details
-    friend ostream& operator<<(ostream& os, const Creature& p) {
+    // Friend function to output Pokemon details
+    friend ostream& operator<<(ostream& os, const Pokemon& p) {
         os << p.name << " [" << p.getType() << "] - HP: " << p.currentHP << "/" << p.maxHP;
         return os;
     }

@@ -8,7 +8,7 @@
 #include "Assets.h"
 #include "Effects.h"
 
-// Function to get nicknames for selected Creature
+// Function to get nicknames for selected Pokemon
 std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, const std::vector<std::string>& chosenTypes) {
     std::vector<std::string> nicknames(3, ""); // Initialize 3 empty nicknames
 
@@ -23,8 +23,8 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
         (float)window.getSize().y / bgTexture.getSize().y
     );
 
-    // Map Creature type names to their image files
-    // Load and prepare Creature images (3 slots)
+    // Map Pokemon type names to their image files
+    // Load and prepare Pokemon images (3 slots)
     std::vector<sf::Texture> textures(3);
     std::vector<sf::Sprite> sprites(3);
 
@@ -41,7 +41,7 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
         sprites[i].setPosition(window.getSize().x / 2 + 100, 150); // Position on screen
     }
 
-    // Iterate over the 3 selected Creature for nickname input
+    // Iterate over the 3 selected Pokemon for nickname input
     for (int idx = 0; idx < 3; ++idx) {
         std::string nickname = "";
 
@@ -65,7 +65,7 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
         Sparkles sparkles(sf::Vector2f(window.getSize()), 30);
         sf::Clock clock;
 
-        // Input loop for current Creature
+        // Input loop for current Pokemon
         while (window.isOpen()) {
             sf::Event event;
             while (window.pollEvent(event)) {
@@ -89,7 +89,7 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
                     if (continueButton.getGlobalBounds().contains(mousePos.x, mousePos.y)) {
                         if (!nickname.empty()) { // Only accept if not empty
                             nicknames[idx] = nickname;
-                            goto next; // Move to next Creature
+                            goto next; // Move to next Pokemon
                         }
                     }
                 }
@@ -120,7 +120,7 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
             drawButton(window, continueButton.getGlobalBounds(), "Continue", font, sf::Color(100, 250, 100),
                        continueButton.getGlobalBounds().contains((float)mouse.x, (float)mouse.y), 22);
 
-            // Draw Creature image with border
+            // Draw Pokemon image with border
             sf::FloatRect spriteBounds = sprites[idx].getGlobalBounds();
             sf::RectangleShape border(sf::Vector2f(spriteBounds.width + 10, spriteBounds.height + 10));
             border.setPosition(sprites[idx].getPosition().x - 5, sprites[idx].getPosition().y - 5);
@@ -134,7 +134,7 @@ std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, 
             window.display();
         }
         return {}; // Window closed while inputting → return empty
-    next:; // Label to skip to next Creature
+    next:; // Label to skip to next Pokemon
     }
 
     return nicknames; // Return final nicknames after all 3 inputs

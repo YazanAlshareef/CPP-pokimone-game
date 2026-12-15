@@ -1,20 +1,20 @@
-#include "Creature.h"
+#include "Pokemon.h"
 #include "TypeEffectiveness.h"
 
-// ScorpionType class - represents the Scorpion-type Creature
-class ScorpionType : public Creature {
+// ScorpionType class - represents the Scorpion-type Pokemon
+class ScorpionType : public Pokemon {
 public:
     // Constructor: initializes name, HP (100), and attack power (26)
-    ScorpionType(string n) : Creature(n, 100, 26) {}
+    ScorpionType(string n) : Pokemon(n, 100, 26) {}
 
-    // Return the Creature type
+    // Return the Pokemon type
     string getType() const override { return "Scorpion"; }
 
     // Return the passive ability description
     string getPassive() const override { return "15% chance to double strike"; }
 
     // Basic attack implementation
-    void attack(Creature& target) override {
+    void attack(Pokemon& target) override {
         TypeEffectiveness te; // Create TypeEffectiveness object to check multipliers
         float mod = te.getMultiplier("Scorpion", target.getType()); // Get type advantage multiplier
         int dmg = static_cast<int>(attackPower * mod); // Calculate damage
@@ -24,7 +24,7 @@ public:
     }
 
     // Ultimate move: Poison Rage
-    void useUltimate(Creature& target) override {
+    void useUltimate(Pokemon& target) override {
         if (!canUseUltimate()) { // Check if ultimate has already been used
             cout << name << " has already used their ultimate!\n";
             return;

@@ -23,7 +23,7 @@ inline float easeOutCubic(float t) {
 // 0 at both ends, 1 in the middle: good for a lunge that goes out and comes back.
 inline float pulse(float t) { return std::sin(clamp01(t) * PI); }
 
-// Up and down movement for a standing creature.
+// Up and down movement for a standing pokemon.
 inline float bob(float seconds, float amplitude, float period) {
     return std::sin(seconds / period * 2.f * PI) * amplitude;
 }

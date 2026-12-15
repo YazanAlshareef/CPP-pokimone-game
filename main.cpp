@@ -6,7 +6,7 @@
 #include <SFML/Graphics.hpp> // Include SFML for Trainer name input
 #include "Trainer.h"
 #include "InputScreens.h"    // For getTrainerName()
-#include "CreatureFactory.h"
+#include "PokemonFactory.h"
 
 using namespace std;
 
@@ -14,7 +14,7 @@ int main() {
     srand(static_cast<unsigned int>(time(0))); // Seed random for CPU turn
 
     // ========== SFML Trainer Name Input ==========
-    sf::RenderWindow window(sf::VideoMode(800, 600), "Creature Battle - Trainer Setup");
+    sf::RenderWindow window(sf::VideoMode(800, 600), "Pokemon Battle - Trainer Setup");
     string trainerName = getTrainerName(window); // GUI input
     if (trainerName.empty()) {
         cout << "Trainer name not entered. Exiting game.\n";
@@ -25,44 +25,44 @@ int main() {
     Trainer player(trainerName);
     Trainer cpu("CPU");
 
-    // ========== Console Creature Selection ==========
-    cout << "\nChoose 3 creatures for your team:\n";
+    // ========== Console Pokemon Selection ==========
+    cout << "\nChoose 3 Pokemon for your team:\n";
     for (int i = 0; i < 3; ++i) {
         string typeChoice;
         string name;
 
-        cout << "\nChoose your Creature (Fire, Water, Earth, Electric, Air, Cyberpunk, Shadow, Magic, Ice, Scorpion, Tsunami, Lava): ";
+        cout << "\nChoose your Pokemon (Fire, Water, Earth, Electric, Air, Cyberpunk, Shadow, Magic, Ice, Scorpion, Tsunami, Lava): ";
         if (!(cin >> typeChoice)) { cout << "Input ended. Exiting game.\n"; return 0; }
         cin.ignore(10000, '\n'); // Clear leftover newline
 
-        cout << "Give your creature a name: ";
+        cout << "Give your pokemon a name: ";
         if (!getline(cin, name)) { cout << "Input ended. Exiting game.\n"; return 0; } // Allow multi-word names
 
-        // Create chosen Creature (the name is cleaned and cut to a safe length)
-        shared_ptr<Creature> poke = makeCreature(typeChoice, name);
+        // Create chosen Pokemon (the name is cleaned and cut to a safe length)
+        shared_ptr<Pokemon> poke = makePokemon(typeChoice, name);
         if (poke) {
-            player.addCreature(poke);
+            player.addPokemon(poke);
         } else {
-            cout << "Invalid Creature type. Try again.\n";
+            cout << "Invalid Pokemon type. Try again.\n";
             --i; // Retry current slot
         }
     }
 
     // ========== CPU Team Setup ==========
     // Predefined CPU team
-    cpu.addCreature(make_shared<WaterType>("EnemyWater"));
-    cpu.addCreature(make_shared<AirType>("EnemyAir"));
-    cpu.addCreature(make_shared<CyberpunkType>("EnemyCyber"));
+    cpu.addPokemon(make_shared<WaterType>("EnemyWater"));
+    cpu.addPokemon(make_shared<AirType>("EnemyAir"));
+    cpu.addPokemon(make_shared<CyberpunkType>("EnemyCyber"));
 
     // ========== Game Loop ==========
-    while (player.hasAliveCreature() && cpu.hasAliveCreature()) {
+    while (player.hasAlivePokemon() && cpu.hasAlivePokemon()) {
         // Display current teams
         player.displayTeam();
         cpu.displayTeam();
 
         // Player's turn
-        auto atkPoke = player.getActiveCreature();
-        auto defPoke = cpu.getActiveCreature();
+        auto atkPoke = player.getActivePokemon();
+        auto defPoke = cpu.getActivePokemon();
 
         cout << "\n" << player.getName() << "'s Turn: " << atkPoke->getName() << endl;
         cout << "1. Attack\n2. Use Ultimate\nChoose: ";
@@ -80,12 +80,12 @@ int main() {
             atkPoke->attack(*defPoke); // Use basic attack
         }
 
-        // Check if CPU still has alive Creature
-        if (!cpu.hasAliveCreature()) break;
+        // Check if CPU still has alive Pokemon
+        if (!cpu.hasAlivePokemon()) break;
 
         // CPU's turn
-        atkPoke = cpu.getActiveCreature();
-        defPoke = player.getActiveCreature();
+        atkPoke = cpu.getActivePokemon();
+        defPoke = player.getActivePokemon();
         cout << "\nCPU's Turn: " << atkPoke->getName() << endl;
         int cpuChoice = rand() % 2 + 1; // Randomly choose attack or ultimate
         if (cpuChoice == 2 && atkPoke->canUseUltimate()) {
@@ -97,7 +97,7 @@ int main() {
 
     // ========== Result ==========
     cout << "\n==== GAME OVER ====\n";
-    if (player.hasAliveCreature())
+    if (player.hasAlivePokemon())
         cout << player.getName() << " wins!\n";
     else
         cout << cpu.getName() << " wins!\n";

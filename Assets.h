@@ -23,7 +23,7 @@ inline const std::vector<std::string>& backgroundFiles() {
     return files;
 }
 
-// Image for each Creature type shown on the nickname and battle screens.
+// Image for each Pokemon type shown on the nickname and battle screens.
 inline const std::map<std::string, std::string>& typeImageFiles() {
     static const std::map<std::string, std::string> files = {
         {"Fire", "assets/fire.png"}, {"Water", "assets/water.png"}, {"Earth", "assets/earth.png"},

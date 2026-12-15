@@ -22,12 +22,12 @@ public:
 
     // Handles a single turn for a trainer (attacker) against the defender
     void takeTurn(Trainer& attacker, Trainer& defender) {
-        auto atkPoke = attacker.getActiveCreature();  // Get active Creature for attacker
-        auto defPoke = defender.getActiveCreature();  // Get active Creature for defender
+        auto atkPoke = attacker.getActivePokemon();  // Get active Pokemon for attacker
+        auto defPoke = defender.getActivePokemon();  // Get active Pokemon for defender
 
-        // If attacker has no active Creature (fainted), skip turn
+        // If attacker has no active Pokemon (fainted), skip turn
         if (!atkPoke || !defPoke) {
-            return;  // One side has no creature left, so there is no turn to take
+            return;  // One side has no pokemon left, so there is no turn to take
         }
 
         // Prompt player for action
@@ -52,20 +52,20 @@ public:
             atkPoke->attack(*defPoke);
         }
 
-        // If defender's Creature has fainted, announce and switch to next
+        // If defender's Pokemon has fainted, announce and switch to next
         if (defPoke->isFainted()) {
             cout << defPoke->getName() << " has fainted!\n";
-            defender.nextAvailableCreature();  // Placeholder: can expand to auto-switch logic
+            defender.nextAvailablePokemon();  // Placeholder: can expand to auto-switch logic
         }
     }
 
-    // Starts the main game loop, alternating turns until one trainer is out of Creature
+    // Starts the main game loop, alternating turns until one trainer is out of Pokemon
     void start() {
-        while (!eofReached && player.hasAliveCreature() && enemy.hasAliveCreature()) {
+        while (!eofReached && player.hasAlivePokemon() && enemy.hasAlivePokemon()) {
             player.displayTeam();  // Show player's team
             enemy.displayTeam();   // Show enemy's team
             takeTurn(player, enemy);  // Player's turn
-            if (eofReached || !enemy.hasAliveCreature()) break;  // End loop if enemy is out or input ended
+            if (eofReached || !enemy.hasAlivePokemon()) break;  // End loop if enemy is out or input ended
             takeTurn(enemy, player);  // Enemy's turn
         }
 
@@ -75,7 +75,7 @@ public:
         }
         // Print final game result
         cout << "\n==== GAME OVER ====\n";
-        if (player.hasAliveCreature())
+        if (player.hasAlivePokemon())
             cout << player.getName() << " wins!\n";
         else
             cout << enemy.getName() << " wins!\n";

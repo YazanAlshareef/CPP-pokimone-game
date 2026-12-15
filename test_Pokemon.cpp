@@ -5,9 +5,9 @@
 #include "EarthType.h"
 #include "ElectricType.h"
 
-// Test that Creature initializes correctly
-void testCreatureInitialization() {
-    FireType f("Emberling"); // Create a FireType Creature named Emberling
+// Test that Pokemon initializes correctly
+void testPokemonInitialization() {
+    FireType f("Emberling"); // Create a FireType Pokemon named Emberling
     assert(f.getName() == "Emberling");       // Check name is set correctly
     assert(f.getHP() == f.getMaxHP());         // Check HP initialized to max HP
     assert(f.getType() == "Fire");             // Check type is Fire
@@ -35,10 +35,10 @@ void testUltimate() {
 }
 
 int main() {
-    std::cout << "=== Running test_Creature.cpp ===" << std::endl;
+    std::cout << "=== Running test_Pokemon.cpp ===" << std::endl;
 
-    testCreatureInitialization();                // Run initialization test
-    std::cout << "✅ testCreatureInitialization passed!" << std::endl;
+    testPokemonInitialization();                // Run initialization test
+    std::cout << "✅ testPokemonInitialization passed!" << std::endl;
 
     testAttackDamage();                          // Run attack damage test
     std::cout << "✅ testAttackDamage passed!" << std::endl;
@@ -46,6 +46,6 @@ int main() {
     testUltimate();                             // Run ultimate attack test
     std::cout << "✅ testUltimate passed!" << std::endl;
 
-    std::cout << "All Creature tests passed!" << std::endl;
+    std::cout << "All Pokemon tests passed!" << std::endl;
     return 0;
 }
