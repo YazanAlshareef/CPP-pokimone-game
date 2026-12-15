@@ -12,6 +12,7 @@ static bool exists(const std::string& path) {
 int main() {
     // Plain checks, not assert(), so the test still works when built with -DNDEBUG.
     if (!exists(FONT_PATH)) { std::cerr << "Missing font: " << FONT_PATH << std::endl; return 1; }
+    if (!exists(MUSIC_PATH)) { std::cerr << "Missing music: " << MUSIC_PATH << std::endl; return 1; }
     for (const auto& path : backgroundFiles()) {
         if (!exists(path)) { std::cerr << "Missing background: " << path << std::endl; return 1; }
     }
