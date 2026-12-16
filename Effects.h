@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include "Anim.h"
+#include <algorithm>
 
 // Colour used for a type's attack effect and its highlight on the selection screen.
 inline sf::Color typeColor(const std::string& type) {

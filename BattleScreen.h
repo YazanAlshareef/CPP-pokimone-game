@@ -7,7 +7,7 @@
 #include "Pokemon.h"
 #include "TypeEffectiveness.h"
 
-// Generates a random damage value between min and max (inclusive)
+// Generates a random damage value between lo and hi (inclusive)
 int getRandomDamage(int lo, int hi) {
     static std::random_device rd;  // Seed for random number generator
     static std::mt19937 rng(rd()); // Mersenne Twister RNG

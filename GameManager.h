@@ -102,7 +102,7 @@ public:
     }
 
 private:
-    // Generates a random integer between min and max (inclusive)
+    // Generates a random integer between lo and hi (inclusive)
     int getRandom(int lo, int hi) {
         return std::uniform_int_distribution<int>(lo, hi)(rng);
     }
