@@ -4,13 +4,12 @@
 #include <string>
 #include <map>
 
-using namespace std;
 
 // Class to manage type effectiveness multipliers between Pokemon types
 class TypeEffectiveness {
 private:
     // Nested map: attacker type -> (defender type -> damage multiplier)
-    map<string, map<string, float>> multiplier;
+    std::map<std::string, std::map<std::string, float>> multiplier;
 
 public:
     // Constructor initializes the effectiveness multipliers
@@ -32,7 +31,7 @@ public:
     }
 
     // Get the damage multiplier for attacker attacking defender type
-    float getMultiplier(const string& attacker, const string& defender) {
+    float getMultiplier(const std::string& attacker, const std::string& defender) {
         if (multiplier.count(attacker) && multiplier[attacker].count(defender)) {
             return multiplier[attacker][defender];
         }

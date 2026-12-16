@@ -4,12 +4,11 @@
 #include <iostream>
 #include <string>
 
-using namespace std;
 
 // Base class for all Pokemon types
 class Pokemon {
 protected:
-    string name;       // Pokemon's name
+    std::string name;       // Pokemon's name
     int maxHP;         // Maximum HP
     int currentHP;     // Current HP
     int attackPower;   // Base attack power
@@ -17,15 +16,15 @@ protected:
 
 public:
     // Constructor to initialize name, maxHP, attackPower
-    Pokemon(string n, int hp, int atk) : name(n), maxHP(hp), currentHP(hp), attackPower(atk) {}
+    Pokemon(std::string n, int hp, int atk) : name(n), maxHP(hp), currentHP(hp), attackPower(atk) {}
 
     virtual ~Pokemon() {} // Virtual destructor for proper cleanup in derived classes
 
     // Pure virtual functions to be implemented by derived classes
     virtual void attack(Pokemon& target) = 0;         // Basic attack
     virtual void useUltimate(Pokemon& target) = 0;    // Ultimate move
-    virtual string getType() const = 0;               // Get Pokemon type
-    virtual string getPassive() const = 0;            // Get passive ability (if any)
+    virtual std::string getType() const = 0;               // Get Pokemon type
+    virtual std::string getPassive() const = 0;            // Get passive ability (if any)
 
     // Take damage, reducing current HP but not below zero
     void takeDamage(int dmg) {
@@ -60,13 +59,13 @@ public:
     }
 
     // Getter methods
-    string getName() const { return name; }
+    std::string getName() const { return name; }
     int getHP() const { return currentHP; }
     int getMaxHP() const { return maxHP; }
     int getAttackPower() const { return attackPower; }
 
     // Friend function to output Pokemon details
-    friend ostream& operator<<(ostream& os, const Pokemon& p) {
+    friend std::ostream& operator<<(std::ostream& os, const Pokemon& p) {
         os << p.name << " [" << p.getType() << "] - HP: " << p.currentHP << "/" << p.maxHP;
         return os;
     }

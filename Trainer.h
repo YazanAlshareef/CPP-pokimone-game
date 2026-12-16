@@ -7,35 +7,34 @@
 #include "Pokemon.h"
 #include <fstream>
 
-using namespace std;
 
 // Trainer class represents a Pokemon Trainer with a team of Pokemon
 class Trainer {
 private:
-    string name;                             // Trainer's name
-    vector<shared_ptr<Pokemon>> team;       // Team of up to 3 Pokemon (shared pointers)
+    std::string name;                             // Trainer's name
+    std::vector<std::shared_ptr<Pokemon>> team;       // Team of up to 3 Pokemon (shared pointers)
 
 public:
     // Constructor to initialize trainer name
-    Trainer(const string& name) : name(name) {}
+    Trainer(const std::string& name) : name(name) {}
 
     // Getter for trainer's name
-    string getName() const {
+    std::string getName() const {
         return name;
     }
 
     // Add a Pokemon to the team if team has less than 3 Pokemon
-    void addPokemon(shared_ptr<Pokemon> pokemon) {
+    void addPokemon(std::shared_ptr<Pokemon> pokemon) {
         if (!pokemon) return;  // Ignore an empty pointer
         if (team.size() < 3) {
             team.push_back(pokemon);
         } else {
-            cout << "Team is full!" << endl; // Notify if team already full
+            std::cout << "Team is full!" << std::endl; // Notify if team already full
         }
     }
 
     // Get the first alive Pokemon from the team as the active Pokemon
-    shared_ptr<Pokemon> getActivePokemon() const {
+    std::shared_ptr<Pokemon> getActivePokemon() const {
         for (const auto& poke : team) {
             if (poke->isAlive()) {
                 return poke;
@@ -62,19 +61,19 @@ public:
     // Display each Pokemon's name, type, and current HP; show if fainted
     void displayTeam() const {
         for (const auto& poke : team) {
-            cout << poke->getName() << " [" << poke->getType() << "] - HP: "
+            std::cout << poke->getName() << " [" << poke->getType() << "] - HP: "
                  << poke->getHP() << "/" << poke->getMaxHP();
             if (!poke->isAlive()) {
-                cout << " (Fainted)";
+                std::cout << " (Fainted)";
             }
-            cout << endl;
+            std::cout << std::endl;
         }
     }
 
     // Save team info to file: name, type, current/max HP for each Pokemon
     // Returns false if the file could not be written.
-    bool saveToFile(const string& filename) const {
-        ofstream out(filename);
+    bool saveToFile(const std::string& filename) const {
+        std::ofstream out(filename);
         if (!out) return false;
         for (const auto& poke : team) {
             out << poke->getName() << "," << poke->getType()

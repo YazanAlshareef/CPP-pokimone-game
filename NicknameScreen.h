@@ -7,6 +7,7 @@
 #include <string>
 #include "Assets.h"
 #include "Effects.h"
+#include <algorithm>
 
 // Function to get nicknames for selected Pokemon
 std::vector<std::string> getNicknames(sf::RenderWindow& window, sf::Font& font, const std::vector<std::string>& chosenTypes) {
