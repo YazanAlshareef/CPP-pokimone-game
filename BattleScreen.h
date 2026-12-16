@@ -8,10 +8,10 @@
 #include "TypeEffectiveness.h"
 
 // Generates a random damage value between min and max (inclusive)
-int getRandomDamage(int min, int max) {
+int getRandomDamage(int lo, int hi) {
     static std::random_device rd;  // Seed for random number generator
     static std::mt19937 rng(rd()); // Mersenne Twister RNG
-    std::uniform_int_distribution<int> dist(min, max);
+    std::uniform_int_distribution<int> dist(lo, hi);
     return dist(rng);
 }
 

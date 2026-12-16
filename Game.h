@@ -4,7 +4,6 @@
 #include <iostream>
 #include "Trainer.h"
 
-using namespace std;
 
 // Game.h
 // Defines the Game class, which manages the main game loop and turns between trainers
@@ -17,7 +16,7 @@ private:
 
 public:
     // Constructor to initialize player and enemy trainers by name
-    Game(string playerName, string enemyName)
+    Game(std::string playerName, std::string enemyName)
         : player(playerName), enemy(enemyName) {}
 
     // Handles a single turn for a trainer (attacker) against the defender
@@ -31,17 +30,17 @@ public:
         }
 
         // Prompt player for action
-        cout << "\n" << attacker.getName() << "'s Turn: " << atkPoke->getName() << endl;
-        cout << "1. Attack\n2. Use Ultimate\nChoose: ";
+        std::cout << "\n" << attacker.getName() << "'s Turn: " << atkPoke->getName() << std::endl;
+        std::cout << "1. Attack\n2. Use Ultimate\nChoose: ";
         int choice = 1;
-        if (!(cin >> choice)) {
+        if (!(std::cin >> choice)) {
             // Bad input or end of input: fall back to a basic attack and clear the error
-            if (cin.eof()) {
+            if (std::cin.eof()) {
                 eofReached = true;
                 return;
             }
-            cin.clear();
-            cin.ignore(10000, '\n');
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
             choice = 1;
         }
 
@@ -54,7 +53,7 @@ public:
 
         // If defender's Pokemon has fainted, announce and switch to next
         if (defPoke->isFainted()) {
-            cout << defPoke->getName() << " has fainted!\n";
+            std::cout << defPoke->getName() << " has fainted!\n";
             defender.nextAvailablePokemon();  // Placeholder: can expand to auto-switch logic
         }
     }
@@ -70,19 +69,19 @@ public:
         }
 
         if (eofReached) {
-            cout << "\nInput ended. Game stopped.\n";
+            std::cout << "\nInput ended. Game stopped.\n";
             return;
         }
         // Print final game result
-        cout << "\n==== GAME OVER ====\n";
+        std::cout << "\n==== GAME OVER ====\n";
         if (player.hasAlivePokemon())
-            cout << player.getName() << " wins!\n";
+            std::cout << player.getName() << " wins!\n";
         else
-            cout << enemy.getName() << " wins!\n";
+            std::cout << enemy.getName() << " wins!\n";
 
         // Save player's final team state to file
         if (!player.saveToFile("player_team.txt"))
-            cerr << "Could not save player_team.txt\n";
+            std::cerr << "Could not save player_team.txt\n";
     }
 
     // Accessor methods to get player and enemy trainers

@@ -31,7 +31,7 @@ std::vector<std::string> selectPokemon(sf::RenderWindow& window, sf::Font& font)
 
     // Create text objects for each type
     std::vector<sf::Text> typeTexts;
-    for (size_t i = 0; i < types.size(); ++i) {
+    for (std::size_t i = 0; i < types.size(); ++i) {
         sf::Text text(types[i], font, 28);  // Increased font size for clarity
         text.setFillColor(sf::Color(20, 20, 20));  // Dark gray text
         text.setStyle(sf::Text::Bold);  // Bold for visibility
@@ -63,7 +63,7 @@ std::vector<std::string> selectPokemon(sf::RenderWindow& window, sf::Font& font)
                 sf::Vector2i mousePos = sf::Mouse::getPosition(window);
 
                 // Check if player clicked on a Pokemon type
-                for (size_t i = 0; i < typeTexts.size(); ++i) {
+                for (std::size_t i = 0; i < typeTexts.size(); ++i) {
                     if (typeTexts[i].getGlobalBounds().contains(mousePos.x, mousePos.y)) {
                         // If already chosen, deselect it
                         auto it = std::find(chosen.begin(), chosen.end(), types[i]);
@@ -96,7 +96,7 @@ std::vector<std::string> selectPokemon(sf::RenderWindow& window, sf::Font& font)
         sparkles.draw(window);
 
         // Draw Pokemon type options with semi-transparent box behind text
-        for (size_t i = 0; i < typeTexts.size(); ++i) {
+        for (std::size_t i = 0; i < typeTexts.size(); ++i) {
             const sf::Text& text = typeTexts[i];
             sf::FloatRect textBounds = text.getGlobalBounds();
             bool picked = std::find(chosen.begin(), chosen.end(), types[i]) != chosen.end();
